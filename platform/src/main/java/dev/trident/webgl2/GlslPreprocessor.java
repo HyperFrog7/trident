@@ -20,13 +20,20 @@ public final class GlslPreprocessor {
         precision highp float;
         precision highp int;
         precision highp sampler2D;
-        precision highp samplerCube;
         precision highp sampler3D;
+        precision highp samplerCube;
+        precision highp sampler2DShadow;
+        precision highp samplerCubeShadow;
         precision highp sampler2DArray;
-        precision highp usampler2D;
+        precision highp sampler2DArrayShadow;
         precision highp isampler2D;
-        #define gl_BaseInstance 0
-        #define gl_BaseVertex 0
+        precision highp isampler3D;
+        precision highp isamplerCube;
+        precision highp isampler2DArray;
+        precision highp usampler2D;
+        precision highp usampler3D;
+        precision highp usamplerCube;
+        precision highp usampler2DArray;
         """;
 
     private final Map<String, String> macros = new HashMap<>();
@@ -38,6 +45,8 @@ public final class GlslPreprocessor {
     private GlslPreprocessor(final ShaderType type, final Map<String, String> defines, final IncludeResolver includeResolver) {
         this.type = type;
         this.includeResolver = includeResolver;
+        macros.put("gl_BaseInstance", "0");
+        macros.put("gl_BaseVertex", "0");
         if (defines != null) {
             macros.putAll(defines);
         }
@@ -59,17 +68,8 @@ public final class GlslPreprocessor {
         final IncludeResolver includeResolver) throws ShaderCompileException {
         GlslPreprocessor processor = new GlslPreprocessor(type, defines, includeResolver);
         processor.processSource(source, null);
-        StringBuilder result = new StringBuilder(PRES);
-        for (Map.Entry<String, String> entry : processor.macros.entrySet()) {
-            String value = entry.getValue() == null ? "" : entry.getValue().replace("\r", " ").replace("\n", " ");
-            result.append("#define ").append(entry.getKey());
-            if (!value.isEmpty()) {
-                result.append(' ').append(value);
-            }
-            result.append('\n');
-        }
-        result.append(processor.body);
-        return result.toString();
+        String rewritten = GlslEsRewriter.rewrite(processor.body.toString(), type);
+        return PRES + rewritten;
     }
 
     private void processSource(final String source, final String includeName) throws ShaderCompileException {
@@ -222,8 +222,73 @@ public final class GlslPreprocessor {
     private static final java.util.regex.Pattern INTERFACE_DIRECTION = java.util.regex.Pattern.compile(
         "^(?:(?:flat|smooth|noperspective|centroid|sample|invariant|precise)\\s+)*(in|out)\\b.*");
 
+    private String expandMacros(final String line) {
+        if (macros.isEmpty()) {
+            return line;
+        }
+        StringBuilder expanded = new StringBuilder(line.length());
+        int i = 0;
+        while (i < line.length()) {
+            char c = line.charAt(i);
+            if (Character.isLetter(c) || c == '_') {
+                int start = i++;
+                while (i < line.length()) {
+                    char next = line.charAt(i);
+                    if (!Character.isLetterOrDigit(next) && next != '_') {
+                        break;
+                    }
+                    i++;
+                }
+                String name = line.substring(start, i);
+                String value = macros.get(name);
+                if (value != null) {
+                    expanded.append(expandMacroValue(name, value, new java.util.HashSet<>()));
+                } else {
+                    expanded.append(name);
+                }
+            } else {
+                expanded.append(c);
+                i++;
+            }
+        }
+        return expanded.toString();
+    }
+
+    private String expandMacroValue(final String name, final String value, final java.util.Set<String> active) {
+        if (!active.add(name)) {
+            return "";
+        }
+        StringBuilder result = new StringBuilder(value.length());
+        int i = 0;
+        while (i < value.length()) {
+            char c = value.charAt(i);
+            if (Character.isLetter(c) || c == '_') {
+                int start = i++;
+                while (i < value.length()) {
+                    char next = value.charAt(i);
+                    if (!Character.isLetterOrDigit(next) && next != '_') {
+                        break;
+                    }
+                    i++;
+                }
+                String token = value.substring(start, i);
+                String nested = macros.get(token);
+                if (nested != null) {
+                    result.append(expandMacroValue(token, nested, active));
+                } else {
+                    result.append(token);
+                }
+            } else {
+                result.append(c);
+                i++;
+            }
+        }
+        active.remove(name);
+        return result.toString();
+    }
+
     private String rewriteLine(final String line) {
-        String rewritten = line;
+        String rewritten = expandMacros(line);
         if (rewritten.indexOf("gl_VertexIndex") >= 0) {
             rewritten = rewritten.replace("gl_VertexIndex", "gl_VertexID");
         }
