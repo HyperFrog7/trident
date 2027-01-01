@@ -1,0 +1,41 @@
+name: Client probe
+
+on:
+  workflow_dispatch:
+    inputs:
+      main:
+        description: TeaVM main class
+        required: false
+        default: dev.trident.web.ClientProbe
+
+permissions:
+  contents: read
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    timeout-minutes: 120
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-java@v4
+        with:
+          java-version: '25'
+          distribution: temurin
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+          cache: npm
+      - run: npm ci
+      - run: npm run fetch:teavm
+      - name: Build wasm client
+        env:
+          MAIN_CLASS: ${{ inputs.main }}
+        run: |
+          ./gradlew :web:assembleWeb "-PtridentMain=${MAIN_CLASS}" \
+            "-Dorg.gradle.jvmargs=-Xmx6g -XX:MaxMetaspaceSize=1g" \
+            --no-daemon --console=plain
+      - uses: actions/upload-artifact@v4
+        with:
+          name: trident-client-web
+          path: web/build/web
+          if-no-files-found: error
