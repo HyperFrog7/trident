@@ -21,6 +21,10 @@ plugins {
 	id("org.teavm") version "0.13.1"
 }
 
+configurations.all {
+	exclude(group = "org.lwjgl")
+}
+
 dependencies {
 	implementation(files("$forkDir/teavm-classlib-override-$forkVersion.jar"))
 	implementation(files("$forkDir/teavm-fiber-override-$forkVersion.jar"))

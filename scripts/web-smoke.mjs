@@ -64,10 +64,13 @@ try {
 		const gl = canvas.getContext("webgl2");
 		const pixel = new Uint8Array(4);
 		gl.readPixels(1, 1, 1, 1, gl.RGBA, gl.UNSIGNED_BYTE, pixel);
-		return { status, width: canvas.width, height: canvas.height, pixel: Array.from(pixel) };
+		return { status, width: canvas.width, height: canvas.height, pixel: Array.from(pixel), diagnostic: window.__tridentStatus.diagnostic };
 	});
 	if (!result.status.ready || result.status.error) {
 		throw new Error(`runtime did not become ready: ${JSON.stringify(result)}`);
+	}
+	if (!result.diagnostic || !result.diagnostic.includes("result=ok")) {
+		throw new Error(`WebGL2 backend diagnostic failed: ${JSON.stringify(result)}`);
 	}
 	if (result.width !== 1280 || result.height !== 720) {
 		throw new Error(`unexpected canvas size: ${result.width}x${result.height}`);

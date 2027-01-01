@@ -15,8 +15,9 @@ html, body { margin: 0; width: 100%; height: 100%; overflow: hidden; background:
 <div id="root"></div>
 <script src="wasm-gc/trident.wasm-runtime.js"></script>
 <script>
-const status = { ready: false, error: null };
+const status = { ready: false, error: null, diagnostic: null };
 window.__tridentStatus = status;
+window.getTridentStatus = () => status;
 TeaVM.wasmGC.load("wasm-gc/trident.wasm", {
   installImports(o) {
     if (o.teavmConsole) {
