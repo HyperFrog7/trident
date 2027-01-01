@@ -203,9 +203,12 @@ final class WebGlDevice implements GpuDevice {
         }
         WebGLBuffer handle = gl.createBuffer();
         int hint = bufferUsageHint(usage);
-        gl.bindBuffer(GlConst.ARRAY_BUFFER, handle);
+        int target = (usage & GpuBuffer.USAGE_INDEX) != 0 && (usage & GpuBuffer.USAGE_VERTEX) == 0
+            ? GlConst.ELEMENT_ARRAY_BUFFER
+            : GlConst.ARRAY_BUFFER;
+        gl.bindBuffer(target, handle);
         drainErrors();
-        gl.bufferData(GlConst.ARRAY_BUFFER, (int) size, hint);
+        gl.bufferData(target, (int) size, hint);
         int error = gl.getError();
         if (error != 0) {
             gl.deleteBuffer(handle);
@@ -224,9 +227,12 @@ final class WebGlDevice implements GpuDevice {
         }
         WebGLBuffer handle = gl.createBuffer();
         int hint = bufferUsageHint(usage);
-        gl.bindBuffer(GlConst.ARRAY_BUFFER, handle);
+        int target = (usage & GpuBuffer.USAGE_INDEX) != 0 && (usage & GpuBuffer.USAGE_VERTEX) == 0
+            ? GlConst.ELEMENT_ARRAY_BUFFER
+            : GlConst.ARRAY_BUFFER;
+        gl.bindBuffer(target, handle);
         drainErrors();
-        gl.bufferData(GlConst.ARRAY_BUFFER, GlBuffers.view(data), hint);
+        gl.bufferData(target, GlBuffers.view(data), hint);
         int error = gl.getError();
         if (error != 0) {
             gl.deleteBuffer(handle);

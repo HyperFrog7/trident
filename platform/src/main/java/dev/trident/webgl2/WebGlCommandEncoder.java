@@ -167,8 +167,8 @@ final class WebGlCommandEncoder implements CommandEncoder {
         if (data.remaining() > destination.length()) {
             throw new IllegalArgumentException("Write exceeds destination slice length");
         }
-        device.gl.bindBuffer(GlConst.ARRAY_BUFFER, buffer.handle);
-        device.gl.bufferSubData(GlConst.ARRAY_BUFFER, (int) destination.offset(), GlBuffers.view(data));
+        device.gl.bindBuffer(buffer.target, buffer.handle);
+        device.gl.bufferSubData(buffer.target, (int) destination.offset(), GlBuffers.view(data));
     }
 
     @Override

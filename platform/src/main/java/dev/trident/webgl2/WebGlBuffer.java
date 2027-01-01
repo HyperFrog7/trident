@@ -14,6 +14,7 @@ final class WebGlBuffer implements GpuBuffer {
     private final int usage;
     private final long size;
     private final String label;
+    final int target;
     int serial;
     private boolean closed;
     private int mappingRefCount;
@@ -25,6 +26,9 @@ final class WebGlBuffer implements GpuBuffer {
         this.size = size;
         this.label = label != null ? label.get() : "buffer";
         this.handle = handle;
+        this.target = (usage & GpuBuffer.USAGE_INDEX) != 0 && (usage & GpuBuffer.USAGE_VERTEX) == 0
+            ? GlConst.ELEMENT_ARRAY_BUFFER
+            : GlConst.ARRAY_BUFFER;
     }
 
     long byteSize() {
@@ -80,10 +84,10 @@ final class WebGlBuffer implements GpuBuffer {
             throw new IllegalArgumentException("Mapping range " + offset + "+" + length + " exceeds buffer size " + size);
         }
         ByteBuffer data = ByteBuffer.allocate((int) length);
-        device.gl.bindBuffer(GlConst.ARRAY_BUFFER, handle);
+        device.gl.bindBuffer(target, handle);
         if (read || write) {
             Uint8Array readBack = Uint8Array.create((int) length);
-            device.gl.getBufferSubData(GlConst.ARRAY_BUFFER, (int) offset, readBack);
+            device.gl.getBufferSubData(target, (int) offset, readBack);
             GlBuffers.copyIntoByteBuffer(readBack, data.duplicate());
         }
         mappingRefCount++;
@@ -96,12 +100,12 @@ final class WebGlBuffer implements GpuBuffer {
             released[0] = true;
             mappingRefCount--;
             if (write) {
-                device.gl.bindBuffer(GlConst.ARRAY_BUFFER, handle);
+                device.gl.bindBuffer(target, handle);
                 byte[] bytes = new byte[(int) length];
                 ByteBuffer full = data.duplicate();
                 full.clear();
                 full.get(bytes);
-                device.gl.bufferSubData(GlConst.ARRAY_BUFFER, (int) offset, GlBuffers.view(ByteBuffer.wrap(bytes)));
+                device.gl.bufferSubData(target, (int) offset, GlBuffers.view(ByteBuffer.wrap(bytes)));
             }
         });
     }

@@ -108,8 +108,8 @@ final class WebGlTransientMemory implements TransientMemory {
     private void uploadBuffer(final WebGlBuffer buffer, final int offset, final ByteBuffer source) {
         ByteBuffer duplicate = source.duplicate();
         duplicate.clear();
-        device.gl.bindBuffer(GlConst.ARRAY_BUFFER, buffer.handle);
-        device.gl.bufferSubData(GlConst.ARRAY_BUFFER, offset, GlBuffers.view(duplicate));
+        device.gl.bindBuffer(buffer.target, buffer.handle);
+        device.gl.bufferSubData(buffer.target, offset, GlBuffers.view(duplicate));
     }
 
     @Override
