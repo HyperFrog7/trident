@@ -37,6 +37,24 @@ jobs:
         with:
           node-version: '22'
           cache: npm
+      - name: Restore Gradle caches
+        uses: actions/cache@v4
+        with:
+          path: |
+            ~/.gradle/caches
+            ~/.gradle/wrapper
+          key: gradle-${{ runner.os }}-${{ hashFiles('gradle/wrapper/gradle-wrapper.properties', 'gradle.properties', '**/build.gradle.kts', 'settings.gradle.kts') }}
+          restore-keys: |
+            gradle-${{ runner.os }}-
+      - name: Restore compiled baseline
+        uses: actions/cache@v4
+        with:
+          path: |
+            official/build
+            platform/build
+          key: baseline-${{ runner.os }}-${{ hashFiles('official/build.gradle.kts', 'official/patches/java/**', 'platform/build.gradle.kts', 'platform/src/**', 'third_party/teavm/manifest.json') }}
+          restore-keys: |
+            baseline-${{ runner.os }}-
       - run: npm ci
       - run: npm run fetch:teavm
       - name: Build wasm client
