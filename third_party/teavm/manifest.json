@@ -1,13 +1,13 @@
 {
   "repository": "HyperFrog7/trident-teavm",
-  "tag": "teavm-0.13.1-trident.17",
-  "commit": "be87822cf286b39adb425fc8c63daa4095a597fd",
+  "tag": "teavm-0.13.1-trident.19",
+  "commit": "42521cc69fa0e0f06a30c32e47f8893a679c8000",
   "source": "Upstream TeaVM 0.13.1 fork with reviewed wasm-gc, Fiber and class library fixes",
   "files": {
-    "teavm-classlib-0.13.1-trident.17.jar": "741f7bfaa74fcd16bc528c514062c5787a4cc9d283e71725451026b83fab5d91",
-    "teavm-classlib-override-0.13.1-trident.17.jar": "059a7eb42fe1ebb60783019246a60454f4a75fb2a68a19b91a5bdc6d65a80520",
-    "teavm-core-0.13.1-trident.17.jar": "5813f0b58143397616a2b1373eeba98f090ead5b0f17406ad4d3106118da7988",
-    "teavm-fiber-override-0.13.1-trident.17.jar": "b8da0d5f923f98403c91ff1dedd2c7567ab63509a9c0f87781da6b69163b9ce8",
-    "teavm-jso-impl-0.13.1-trident.17.jar": "7deec5c2ce81e5749d137d49257f2d0f0a812182aec946f5f9fb9c9136770c4f"
+    "teavm-classlib-0.13.1-trident.19.jar": "ceeb31b9978ebbd34c8137cb9d73925d31bf94b8e157f11f5389a709c1663319",
+    "teavm-classlib-override-0.13.1-trident.19.jar": "655c0adb08f95badb558cb0139efed037467797f64f2f9306cb4dbb7307fe0a4",
+    "teavm-core-0.13.1-trident.19.jar": "5813f0b58143397616a2b1373eeba98f090ead5b0f17406ad4d3106118da7988",
+    "teavm-fiber-override-0.13.1-trident.19.jar": "41e0a682f056cb4ee514971be1a8b95ba2c9e55de5cbff7ed5c4e9eb7d1dbb49",
+    "teavm-jso-impl-0.13.1-trident.19.jar": "7deec5c2ce81e5749d137d49257f2d0f0a812182aec946f5f9fb9c9136770c4f"
   }
 }
