@@ -12,9 +12,9 @@ public final class FlightRecorder {
     public static boolean isAvailable() { return false; }
     public static void register(Class<? extends Event> eventClass) { }
     public static void unregister(Class<? extends Event> eventClass) { }
-    public void addListener(FlightRecorderListener listener) { }
-    public boolean removeListener(FlightRecorderListener listener) { return false; }
-    public void addPeriodicEvent(Class<? extends Event> eventClass, Runnable runnable) { }
-    public boolean removePeriodicEvent(Runnable runnable) { return false; }
+    public static void addListener(FlightRecorderListener listener) { }
+    public static boolean removeListener(FlightRecorderListener listener) { return false; }
+    public static void addPeriodicEvent(Class<? extends Event> eventClass, Runnable runnable) { }
+    public static boolean removePeriodicEvent(Runnable runnable) { return false; }
     public Recording newRecording() { return new Recording(); }
 }
