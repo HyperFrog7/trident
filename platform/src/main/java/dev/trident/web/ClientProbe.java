@@ -39,9 +39,11 @@ public final class ClientProbe {
             Js.log("Minecraft constructed");
             Js.set(Js.call(Js.global(), "getTridentStatus"), "diagnostic", "client-ok");
         } catch (Throwable throwable) {
-            Js.error("ClientProbe failed: " + throwable);
-            for (StackTraceElement frame : throwable.getStackTrace()) {
-                Js.error("  at " + frame);
+            for (Throwable current = throwable; current != null; current = current.getCause()) {
+                Js.error("ClientProbe failed: " + current);
+                for (StackTraceElement frame : current.getStackTrace()) {
+                    Js.error("  at " + frame);
+                }
             }
             throw throwable;
         }
