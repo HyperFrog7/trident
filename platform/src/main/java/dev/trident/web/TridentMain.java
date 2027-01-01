@@ -1,6 +1,7 @@
 package dev.trident.web;
 
 import com.mojang.blaze3d.platform.DisplayData;
+import com.mojang.blaze3d.systems.RenderSystem;
 import dev.trident.browser.Js;
 import java.io.File;
 import java.net.Proxy;
@@ -42,6 +43,7 @@ public final class TridentMain {
         } catch (Throwable throwable) {
             Js.error("Trident boot failed: " + throwable);
             setStatus("boot-failed", String.valueOf(throwable));
+            setStatus("error", String.valueOf(throwable));
             throw throwable;
         }
         ready = true;
@@ -59,21 +61,30 @@ public final class TridentMain {
         Bootstrap.bootStrap();
         ClientBootstrap.bootstrap();
         Js.log("client bootstrap complete");
-        setStatus("diagnostic", "constructing-client");
-        User user = new User("Player", UUID.randomUUID(), "0", Optional.empty(), Optional.empty());
-        GameConfig config = new GameConfig(
-            new GameConfig.UserData(user, Proxy.NO_PROXY),
-            new DisplayData(1280, 720, OptionalInt.empty(), OptionalInt.empty(), false),
-            new GameConfig.FolderData(new File("."), new File("resourcepacks"), new File("assets"), null),
-            new GameConfig.GameData(false, "26.4.1", "release", true, true, false, false, null, true),
-            new GameConfig.QuickPlayData(null, GameConfig.QuickPlayVariant.DISABLED));
-        minecraft = new Minecraft(config);
-        Js.log("Minecraft constructed");
-        setStatus("diagnostic", "client-constructed");
-        Thread clientThread = new Thread(minecraft::run, "Client");
+        setStatus("diagnostic", "starting-client-thread");
+        Thread clientThread = new Thread(() -> {
+            try {
+                RenderSystem.initRenderThread();
+                setStatus("diagnostic", "constructing-client");
+                User user = new User("Player", UUID.randomUUID(), "0", Optional.empty(), Optional.empty());
+                GameConfig config = new GameConfig(
+                    new GameConfig.UserData(user, Proxy.NO_PROXY),
+                    new DisplayData(1280, 720, OptionalInt.empty(), OptionalInt.empty(), false),
+                    new GameConfig.FolderData(new File("."), new File("resourcepacks"), new File("assets"), null),
+                    new GameConfig.GameData(false, "26.4.1", "release", true, true, false, false, null, true),
+                    new GameConfig.QuickPlayData(null, GameConfig.QuickPlayVariant.DISABLED));
+                minecraft = new Minecraft(config);
+                Js.log("Minecraft constructed");
+                setStatus("diagnostic", "client-constructed");
+                minecraft.run();
+            } catch (Throwable throwable) {
+                Js.error("Trident client failed: " + throwable);
+                setStatus("error", String.valueOf(throwable));
+                setStatus("boot-failed", String.valueOf(throwable));
+            }
+        }, "Client");
         clientThread.setDaemon(true);
         clientThread.start();
-        Js.log("client loop started");
         setStatus("diagnostic", "client-loop");
     }
 
