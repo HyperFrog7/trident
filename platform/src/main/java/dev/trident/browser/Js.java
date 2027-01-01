@@ -19,6 +19,9 @@ public final class Js {
     @JSBody(script = "return globalThis.document;")
     public static native JSObject document();
 
+    @JSBody(script = "return document.body;")
+    public static native JSObject documentBody();
+
     @JSBody(params = { "id" }, script = "return document.getElementById(id);")
     public static native JSObject elementById(String id);
 

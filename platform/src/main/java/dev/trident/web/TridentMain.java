@@ -1,10 +1,11 @@
 package dev.trident.web;
 
 import dev.trident.browser.Js;
-import dev.trident.webgl2.WebGl2Backend;
 import dev.trident.webgl2.WebGl2Diagnostics;
+import com.mojang.renderpearl.api.device.GpuBackend;
 import com.mojang.renderpearl.api.device.GpuDebugOptions;
 import com.mojang.renderpearl.api.device.GpuDevice;
+import net.minecraft.client.PreferredGraphicsApi;
 import org.teavm.jso.JSExport;
 import org.teavm.jso.JSObject;
 
@@ -42,7 +43,8 @@ public final class TridentMain {
         Js.call(gl, "clearColor", 0.08, 0.36, 0.22, 1.0);
         Js.call(gl, "clear", 16384.0);
         try {
-            WebGl2Backend backend = new WebGl2Backend(canvas);
+            GpuBackend backend = PreferredGraphicsApi.DEFAULT.getBackendsToTry()[0];
+            Js.log("Selected backend: " + backend.getName());
             backend.loadLibrary();
             backend.createWindow("Minecraft 26.4.1", 1280, 720, 0L);
             GpuDevice device = backend.createDevice("trident", 1, new GpuDebugOptions(0, true, false, false, false));

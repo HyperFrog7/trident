@@ -12,11 +12,28 @@ import org.teavm.jso.webgl.WebGL2RenderingContext;
 public final class WebGl2Backend implements GpuBackend {
     private @Nullable JSObject canvas;
     private @Nullable WebGL2RenderingContext gl;
-    private int width;
-    private int height;
+    private int width = 1280;
+    private int height = 720;
+
+    public WebGl2Backend() {
+    }
 
     public WebGl2Backend(final JSObject canvas) {
         this.canvas = canvas;
+    }
+
+    private @Nullable JSObject ensureCanvas() {
+        if (canvas != null) {
+            return canvas;
+        }
+        JSObject existing = Js.elementById("trident-canvas");
+        if (Js.isNull(existing)) {
+            existing = Js.createElement("canvas");
+            Js.set(existing, "id", "trident-canvas");
+            Js.appendChild(Js.documentBody(), existing);
+        }
+        canvas = existing;
+        return canvas;
     }
 
     @Override
@@ -27,7 +44,11 @@ public final class WebGl2Backend implements GpuBackend {
     @Override
     public void loadLibrary() throws BackendCreationException {
         if (gl == null) {
-            JSObject context = GlExt.createContext(canvas);
+            JSObject surface = ensureCanvas();
+            if (Js.isNull(surface)) {
+                throw new BackendCreationException("WebGL2 canvas is unavailable", BackendCreationException.Reason.OPENGL_MISSING);
+            }
+            JSObject context = GlExt.createContext(surface);
             if (Js.isNull(context)) {
                 throw new BackendCreationException("WebGL2 is unavailable in this browser", BackendCreationException.Reason.OPENGL_MISSING);
             }
@@ -43,9 +64,10 @@ public final class WebGl2Backend implements GpuBackend {
     public long createWindow(@Nullable final String title, final int width, final int height, final long flags) {
         this.width = width;
         this.height = height;
-        if (canvas != null) {
-            Js.setNumber(canvas, "width", width);
-            Js.setNumber(canvas, "height", height);
+        JSObject surface = ensureCanvas();
+        if (!Js.isNull(surface)) {
+            Js.setNumber(surface, "width", width);
+            Js.setNumber(surface, "height", height);
         }
         return 1L;
     }

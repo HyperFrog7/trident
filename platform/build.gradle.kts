@@ -4,6 +4,8 @@ plugins {
 
 dependencies {
 	api(project(":official"))
+	implementation("com.mojang:brigadier:1.3.11")
+	implementation("com.mojang:datafixerupper:11.0.22")
 	implementation("org.joml:joml:1.10.9")
 	implementation("org.jspecify:jspecify:1.0.1")
 	implementation("org.lwjgl:lwjgl:3.4.3-mojang")
