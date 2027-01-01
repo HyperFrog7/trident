@@ -42,11 +42,12 @@ final class WebGlRenderPass implements RenderPass {
     private final int height;
     private final ScissorState scissorState = new ScissorState();
     private @Nullable WebGlPipeline pipeline;
-    private final Map<Integer, Object> uniforms = new HashMap<>();
+    private final Map<String, Object> uniforms = new HashMap<>();
     private final GpuBufferSlice[] vertexBuffers = new GpuBufferSlice[CompiledRenderPipeline.CreateInfo.MAX_VERTEX_BUFFERS];
     private @Nullable WebGlBuffer indexBuffer;
     private IndexType indexType = IndexType.INT;
     private @Nullable GpuBufferSlice pushConstants;
+    private byte @Nullable [] pendingPushConstants;
     private int subpassIndex;
     private boolean closed;
     private boolean pipelineBound;
@@ -292,18 +293,10 @@ final class WebGlRenderPass implements RenderPass {
     }
 
     private void updateUniform(final String name, @Nullable final Object value) {
-        WebGlPipeline current = pipeline;
-        if (current == null) {
-            return;
-        }
-        int index = current.indexOfUniform(name);
-        if (index == -1) {
-            return;
-        }
         if (value == null) {
-            uniforms.remove(index);
+            uniforms.remove(name);
         } else {
-            uniforms.put(index, value);
+            uniforms.put(name, value);
         }
         uniformDirty = true;
     }
@@ -311,17 +304,21 @@ final class WebGlRenderPass implements RenderPass {
     @Override
     public void pushConstants(final ByteBuffer value) {
         ensureOpen();
-        if (pipeline == null || pipeline.pushConstantSize <= 0) {
-            return;
-        }
-        int size = pipeline.pushConstantSize;
-        if (value.remaining() < size) {
-            throw new IllegalArgumentException("Push constant buffer has " + value.remaining() + " bytes, need " + size);
-        }
+        byte[] bytes = new byte[value.remaining()];
         ByteBuffer copy = value.duplicate();
-        byte[] bytes = new byte[size];
         copy.get(bytes);
-        pushConstants = encoder.transientMemory().uploadGpu(ByteBuffer.wrap(bytes), device.info.limits().minUniformOffsetAlignment(), 128);
+        if (pipeline == null) {
+            pendingPushConstants = bytes;
+        } else if (pipeline.pushConstantSize > 0) {
+            int size = pipeline.pushConstantSize;
+            if (bytes.length < size) {
+                throw new IllegalArgumentException("Push constant buffer has " + bytes.length + " bytes, need " + size);
+            }
+            byte[] sized = bytes.length == size ? bytes : java.util.Arrays.copyOf(bytes, size);
+            pushConstants = encoder.transientMemory().uploadGpu(ByteBuffer.wrap(sized),
+                device.info.limits().minUniformOffsetAlignment(), 128);
+            pendingPushConstants = null;
+        }
         pushConstantsDirty = true;
     }
 
@@ -525,7 +522,24 @@ final class WebGlRenderPass implements RenderPass {
         }
     }
 
+    private void resolvePendingPushConstants(final WebGlPipeline p) {
+        if (pendingPushConstants == null || p.pushConstantSize <= 0) {
+            return;
+        }
+        int size = p.pushConstantSize;
+        if (pendingPushConstants.length < size) {
+            throw new IllegalArgumentException("Push constant buffer has " + pendingPushConstants.length
+                + " bytes, need " + size);
+        }
+        byte[] sized = pendingPushConstants.length == size ? pendingPushConstants
+            : java.util.Arrays.copyOf(pendingPushConstants, size);
+        pushConstants = encoder.transientMemory().uploadGpu(ByteBuffer.wrap(sized),
+            device.info.limits().minUniformOffsetAlignment(), 128);
+        pendingPushConstants = null;
+    }
+
     private void bindUniforms(final WebGlPipeline p) {
+        resolvePendingPushConstants(p);
         if (p.pushConstantBinding >= 0 && pushConstants != null) {
             WebGlBuffer buffer = (WebGlBuffer) pushConstants.buffer();
             buffer.checkUsable();
@@ -533,7 +547,7 @@ final class WebGlRenderPass implements RenderPass {
                 (int) pushConstants.offset(), (int) pushConstants.length());
         }
         for (WebGlPipeline.UniformBinding binding : p.uniformBindings.values()) {
-            Object value = uniforms.get(binding.binding);
+            Object value = uniforms.get(binding.name);
             if (value == null) {
                 continue;
             }
