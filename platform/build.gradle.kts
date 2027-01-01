@@ -2,6 +2,10 @@ plugins {
 	id("java-library")
 }
 
+val teavmForkDir = providers.gradleProperty("teavmForkDir")
+	.orElse(rootProject.layout.projectDirectory.dir("third_party/teavm").asFile.absolutePath)
+	.get()
+
 dependencies {
 	api(project(":official"))
 	implementation("com.mojang:brigadier:1.3.11")
@@ -14,4 +18,5 @@ dependencies {
 	api("org.teavm:teavm-interop:0.13.1")
 	api("org.teavm:teavm-jso:0.13.1")
 	api("org.teavm:teavm-jso-apis:0.13.1")
+	compileOnly(files("$teavmForkDir/teavm-core-0.13.1-trident.1.jar"))
 }
