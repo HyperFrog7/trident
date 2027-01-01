@@ -14,6 +14,7 @@ public class SDLClipboard {
 
     public static boolean SDL_SetClipboardText(final CharSequence text) {
         SdlState.clipboard = text == null ? "" : text.toString();
+        SdlState.pendingClipboardWrite = SdlState.clipboard;
         return true;
     }
 

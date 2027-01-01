@@ -14,6 +14,7 @@ html, body { margin: 0; width: 100%; height: 100%; overflow: hidden; background:
 <body>
 <div id="root"></div>
 <script src="trident-pack.js"></script>
+<script src="trident-input.js"></script>
 <script src="wasm-gc/trident.wasm-runtime.js"></script>
 <script>
 const status = { ready: false, error: null, diagnostic: null };
@@ -37,9 +38,18 @@ window.getTridentStatus = () => status;
   });
   window.__tridentTeavm = teavm;
   teavm.exports.main([]);
+  if (window.tridentInstallInput) {
+    window.tridentInstallInput(teavm.exports, () => document.getElementById("trident-canvas"));
+  }
   status.ready = true;
   function tick(ms) {
     teavm.exports.tridentFrame(ms / 1000);
+    if (teavm.exports.takeClipboardWrite) {
+      const pending = teavm.exports.takeClipboardWrite();
+      if (pending && navigator.clipboard && navigator.clipboard.writeText) {
+        navigator.clipboard.writeText(pending).catch(() => {});
+      }
+    }
     requestAnimationFrame(tick);
   }
   requestAnimationFrame(tick);

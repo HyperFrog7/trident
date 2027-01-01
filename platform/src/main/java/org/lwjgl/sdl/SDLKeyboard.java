@@ -65,10 +65,12 @@ public class SDLKeyboard {
     }
 
     public static boolean SDL_StartTextInput(final long window) {
+        TextInputBridge.setActive(true);
         return true;
     }
 
     public static boolean SDL_StopTextInput(final long window) {
+        TextInputBridge.setActive(false);
         return true;
     }
 

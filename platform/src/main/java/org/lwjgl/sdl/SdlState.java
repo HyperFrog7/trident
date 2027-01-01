@@ -45,6 +45,7 @@ final class SdlState {
     static long nextCursor = 2L;
     static final Map<Long, Integer> cursorShapes = new HashMap<>();
     static String clipboard = "";
+    static String pendingClipboardWrite;
     static int mouseButtons;
     static float relativeMouseX;
     static float relativeMouseY;
