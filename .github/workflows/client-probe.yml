@@ -7,6 +7,14 @@ on:
         description: TeaVM main class
         required: false
         default: dev.trident.web.ClientProbe
+      optimization:
+        description: TeaVM optimization level
+        required: false
+        default: SIMPLE
+      heap:
+        description: Gradle JVM heap
+        required: false
+        default: 8g
 
 permissions:
   contents: read
@@ -30,9 +38,12 @@ jobs:
       - name: Build wasm client
         env:
           MAIN_CLASS: ${{ inputs.main }}
+          OPTIMIZATION: ${{ inputs.optimization }}
+          HEAP: ${{ inputs.heap }}
         run: |
           ./gradlew :web:assembleWeb "-PtridentMain=${MAIN_CLASS}" \
-            "-Dorg.gradle.jvmargs=-Xmx12g -XX:MaxMetaspaceSize=1g" \
+            "-PtridentOptimization=${OPTIMIZATION}" \
+            "-Dorg.gradle.jvmargs=-Xmx${HEAP} -XX:MaxMetaspaceSize=1g" \
             --no-daemon --console=plain
       - uses: actions/upload-artifact@v4
         with:
