@@ -23,6 +23,40 @@ public final class MemoryUtil {
     private static final TreeMap<Long, ByteBuffer> BLOCKS = new TreeMap<>();
     private static final Map<ByteBuffer, Long> ADDRESSES = new IdentityHashMap<>();
     private static long nextAddress = 0x100000L;
+    private static long cachedBase = Long.MIN_VALUE;
+    private static ByteBuffer cachedBuffer;
+
+    private static void invalidateBlockCache() {
+        cachedBase = Long.MIN_VALUE;
+        cachedBuffer = null;
+    }
+
+    private static ByteBuffer lookup(final long address) {
+        ByteBuffer buffer = cachedBuffer;
+        if (buffer != null) {
+            long offset = address - cachedBase;
+            if (offset >= 0 && offset <= buffer.capacity()) {
+                return buffer;
+            }
+        }
+        Map.Entry<Long, ByteBuffer> entry = BLOCKS.floorEntry(address);
+        if (entry == null) {
+            throw new IllegalStateException("Unknown native address 0x" + Long.toHexString(address));
+        }
+        long offset = address - entry.getKey();
+        buffer = entry.getValue();
+        if (offset < 0 || offset > buffer.capacity()) {
+            throw new IllegalStateException("Address outside allocated block: 0x" + Long.toHexString(address));
+        }
+        cachedBase = entry.getKey();
+        cachedBuffer = buffer;
+        return buffer;
+    }
+
+    private static int offsetIn(final long address) {
+        lookup(address);
+        return (int) (address - cachedBase);
+    }
 
     private MemoryUtil() {
     }
@@ -40,41 +74,31 @@ public final class MemoryUtil {
     }
 
     private static ByteBuffer blockAt(final long address) {
+        ByteBuffer buffer = cachedBuffer;
+        if (buffer != null) {
+            long offset = address - cachedBase;
+            if (offset >= 0 && offset <= buffer.capacity()) {
+                return buffer;
+            }
+        }
         Map.Entry<Long, ByteBuffer> entry = BLOCKS.floorEntry(address);
         if (entry == null) {
             return null;
         }
         long base = entry.getKey();
-        ByteBuffer buffer = entry.getValue();
+        buffer = entry.getValue();
         long offset = address - base;
         if (offset < 0 || offset > buffer.capacity()) {
             return null;
         }
+        cachedBase = base;
+        cachedBuffer = buffer;
         return buffer;
     }
 
-    private static int offsetIn(final long address) {
-        Map.Entry<Long, ByteBuffer> entry = BLOCKS.floorEntry(address);
-        if (entry == null) {
-            throw new IllegalStateException("Unknown native address 0x" + Long.toHexString(address));
-        }
-        long offset = address - entry.getKey();
-        if (offset < 0 || offset > entry.getValue().capacity()) {
-            throw new IllegalStateException("Address outside allocated block: 0x" + Long.toHexString(address));
-        }
-        return (int) offset;
-    }
-
     private static ByteBuffer bufferAt(final long address, final int length) {
-        Map.Entry<Long, ByteBuffer> entry = BLOCKS.floorEntry(address);
-        if (entry == null) {
-            throw new IllegalStateException("Unknown native address 0x" + Long.toHexString(address));
-        }
-        long offset = address - entry.getKey();
-        ByteBuffer source = entry.getValue();
-        if (offset < 0 || offset > source.capacity()) {
-            throw new IllegalStateException("Address outside allocated block: 0x" + Long.toHexString(address));
-        }
+        ByteBuffer source = lookup(address);
+        long offset = address - cachedBase;
         int available = (int) Math.min(length, source.capacity() - offset);
         return source.slice((int) offset, Math.max(0, available)).order(ByteOrder.LITTLE_ENDIAN);
     }
@@ -128,6 +152,7 @@ public final class MemoryUtil {
         Long address = ADDRESSES.remove(buffer);
         if (address != null) {
             BLOCKS.remove(address);
+            invalidateBlockCache();
         }
     }
 
@@ -157,6 +182,7 @@ public final class MemoryUtil {
 
     public static void nmemFree(final long address) {
         BLOCKS.remove(address);
+        invalidateBlockCache();
     }
 
     public static long nmemCallocChecked(final long count, final long size) {
@@ -197,6 +223,7 @@ public final class MemoryUtil {
         }
         long newAddress = register(replacement);
         BLOCKS.remove(base);
+        invalidateBlockCache();
         return newAddress + offset;
     }
 
@@ -389,18 +416,31 @@ public final class MemoryUtil {
     }
 
     public static byte memGetByte(final long address) {
-        return blockAt(address).get(offsetIn(address));
+        ByteBuffer buffer = lookup(address);
+        return buffer.get((int) (address - cachedBase));
     }
 
     public static short memGetShort(final long address) {
-        ByteBuffer buffer = blockAt(address);
-        int offset = offsetIn(address);
-        return (short) ((buffer.get(offset) & 0xFF) | ((buffer.get(offset + 1) & 0xFF) << 8));
+        ByteBuffer buffer = lookup(address);
+        int offset = (int) (address - cachedBase);
+        if (offset + 2 <= buffer.capacity()) {
+            return buffer.getShort(offset);
+        }
+        short value = 0;
+        for (int i = 0; i < 2; i++) {
+            if (offset + i < buffer.capacity()) {
+                value = (short) (value | ((buffer.get(offset + i) & 0xFF) << (8 * i)));
+            }
+        }
+        return value;
     }
 
     public static int memGetInt(final long address) {
-        ByteBuffer buffer = blockAt(address);
-        int offset = offsetIn(address);
+        ByteBuffer buffer = lookup(address);
+        int offset = (int) (address - cachedBase);
+        if (offset + 4 <= buffer.capacity()) {
+            return buffer.getInt(offset);
+        }
         int value = 0;
         for (int i = 0; i < 4; i++) {
             if (offset + i < buffer.capacity()) {
@@ -411,8 +451,11 @@ public final class MemoryUtil {
     }
 
     public static long memGetLong(final long address) {
-        ByteBuffer buffer = blockAt(address);
-        int offset = offsetIn(address);
+        ByteBuffer buffer = lookup(address);
+        int offset = (int) (address - cachedBase);
+        if (offset + 8 <= buffer.capacity()) {
+            return buffer.getLong(offset);
+        }
         long value = 0L;
         for (int i = 0; i < 8; i++) {
             if (offset + i < buffer.capacity()) {
@@ -435,12 +478,17 @@ public final class MemoryUtil {
     }
 
     public static void memPutByte(final long address, final byte value) {
-        blockAt(address).put(offsetIn(address), value);
+        ByteBuffer buffer = lookup(address);
+        buffer.put((int) (address - cachedBase), value);
     }
 
     public static void memPutShort(final long address, final short value) {
-        ByteBuffer buffer = blockAt(address);
-        int offset = offsetIn(address);
+        ByteBuffer buffer = lookup(address);
+        int offset = (int) (address - cachedBase);
+        if (offset + 2 <= buffer.capacity()) {
+            buffer.putShort(offset, value);
+            return;
+        }
         for (int i = 0; i < 2; i++) {
             if (offset + i < buffer.capacity()) {
                 buffer.put(offset + i, (byte) (value >>> (8 * i)));
@@ -449,8 +497,12 @@ public final class MemoryUtil {
     }
 
     public static void memPutInt(final long address, final int value) {
-        ByteBuffer buffer = blockAt(address);
-        int offset = offsetIn(address);
+        ByteBuffer buffer = lookup(address);
+        int offset = (int) (address - cachedBase);
+        if (offset + 4 <= buffer.capacity()) {
+            buffer.putInt(offset, value);
+            return;
+        }
         for (int i = 0; i < 4; i++) {
             if (offset + i < buffer.capacity()) {
                 buffer.put(offset + i, (byte) (value >>> (8 * i)));
@@ -459,8 +511,12 @@ public final class MemoryUtil {
     }
 
     public static void memPutLong(final long address, final long value) {
-        ByteBuffer buffer = blockAt(address);
-        int offset = offsetIn(address);
+        ByteBuffer buffer = lookup(address);
+        int offset = (int) (address - cachedBase);
+        if (offset + 8 <= buffer.capacity()) {
+            buffer.putLong(offset, value);
+            return;
+        }
         for (int i = 0; i < 8; i++) {
             if (offset + i < buffer.capacity()) {
                 buffer.put(offset + i, (byte) (value >>> (8 * i)));
