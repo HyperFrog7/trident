@@ -10,6 +10,10 @@ public class TKeyStore {
     private TKeyStore() {
     }
 
+    public static String getDefaultType() {
+        return "PKCS12";
+    }
+
     public static TKeyStore getInstance(final String type) throws TKeyStoreException {
         return new TKeyStore();
     }
