@@ -1,4 +1,4 @@
-package com.apache.commons.compress.compressors.gzip;
+package org.apache.commons.compress.compressors.gzip;
 
 import java.io.FilterInputStream;
 import java.io.IOException;

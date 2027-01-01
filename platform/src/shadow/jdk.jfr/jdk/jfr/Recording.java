@@ -4,12 +4,33 @@ package jdk.jfr;
 public class Recording implements AutoCloseable {
     public Recording() {
     }
-    public String getName() { return "browser"; }
-    public void start() { }
-    public void stop() { }
-    public boolean isRunning() { return false; }
-    public void close() { }
-    public long getId() { return 0L; }
-    public java.nio.file.Path getDestination() { return null; }
-    public void setDestination(java.nio.file.Path destination) { }
+
+    public String getName() {
+        return "browser";
+    }
+
+    public void start() {
+    }
+
+    public boolean stop() {
+        return true;
+    }
+
+    public boolean isRunning() {
+        return false;
+    }
+
+    public void close() {
+    }
+
+    public long getId() {
+        return 0L;
+    }
+
+    public java.nio.file.Path getDestination() {
+        return null;
+    }
+
+    public void setDestination(java.nio.file.Path destination) {
+    }
 }

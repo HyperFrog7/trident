@@ -23,6 +23,7 @@ dependencies {
 }
 
 val shadowModuleCompiles = mapOf(
+	"java.base" to "java.base",
 	"java.desktop" to "java.desktop",
 	"java.xml" to "java.xml",
 	"jdk.jfr" to "jdk.jfr"
@@ -38,9 +39,10 @@ val shadowModuleCompiles = mapOf(
 	outputDir to task
 }
 
-tasks.named<Jar>("jar") {
-	shadowModuleCompiles.forEach { (outputDir, compileTask) ->
-		from(outputDir)
-		dependsOn(compileTask)
+sourceSets {
+	main {
+		shadowModuleCompiles.forEach { (outputDir, compileTask) ->
+			output.dir(mapOf("builtBy" to compileTask), outputDir)
+		}
 	}
 }

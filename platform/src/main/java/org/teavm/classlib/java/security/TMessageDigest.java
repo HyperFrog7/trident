@@ -61,6 +61,15 @@ public class TMessageDigest {
         update(input, 0, input.length);
     }
 
+    public void update(final java.nio.ByteBuffer input) {
+        byte[] chunk = new byte[8192];
+        while (input.hasRemaining()) {
+            int count = Math.min(chunk.length, input.remaining());
+            input.get(chunk, 0, count);
+            update(chunk, 0, count);
+        }
+    }
+
     public byte[] digest() {
         byte[] input = buffer;
         buffer = new byte[0];

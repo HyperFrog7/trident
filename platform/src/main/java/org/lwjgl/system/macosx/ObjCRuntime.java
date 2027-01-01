@@ -8,4 +8,12 @@ public final class ObjCRuntime {
     public static boolean isMacOSX() {
         return false;
     }
+
+    public static long sel_getUid(CharSequence name) {
+        return 0L;
+    }
+
+    public static long sel_getUid(String name) {
+        return 0L;
+    }
 }

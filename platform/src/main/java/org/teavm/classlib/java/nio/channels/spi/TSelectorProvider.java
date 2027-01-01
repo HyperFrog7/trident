@@ -24,6 +24,12 @@ public abstract class TSelectorProvider {
         @Override public TSocketChannel openSocketChannel() {
             return null;
         }
+        @Override public TSocketChannel openSocketChannel(java.net.ProtocolFamily family) {
+            return null;
+        }
+        @Override public TServerSocketChannel openServerSocketChannel(java.net.ProtocolFamily family) {
+            return null;
+        }
     };
 
     protected TSelectorProvider() {
@@ -42,6 +48,14 @@ public abstract class TSelectorProvider {
     public abstract TServerSocketChannel openServerSocketChannel() throws IOException;
 
     public abstract TSocketChannel openSocketChannel() throws IOException;
+
+    public TSocketChannel openSocketChannel(java.net.ProtocolFamily family) throws IOException {
+        return openSocketChannel();
+    }
+
+    public TServerSocketChannel openServerSocketChannel(java.net.ProtocolFamily family) throws IOException {
+        return openServerSocketChannel();
+    }
 
     public java.nio.channels.Pipe openPipe() throws IOException {
         throw new IOException("Pipes are not supported in the browser runtime");

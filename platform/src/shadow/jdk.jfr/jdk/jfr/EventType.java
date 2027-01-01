@@ -23,4 +23,8 @@ public final class EventType {
     public String getDescription() {
         return "";
     }
+
+    public boolean isEnabled() {
+        return false;
+    }
 }
