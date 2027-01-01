@@ -5,3 +5,4 @@ node_modules/
 bench/tmp/
 *.log
 .DS_Store
+third_party/teavm/*.jar

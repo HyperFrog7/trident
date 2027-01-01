@@ -3,7 +3,10 @@
   "private": true,
   "scripts": {
     "bench:oracle": "node scripts/bench/oracle-bench.mjs",
-    "inventory:oracle": "node scripts/phase0/inventory.mjs"
+    "inventory:oracle": "node scripts/phase0/inventory.mjs",
+    "fetch:teavm": "node scripts/fetch-teavm-fork.mjs",
+    "build:web": "./gradlew :web:assembleWeb --no-daemon --console=plain",
+    "smoke:web": "node scripts/web-smoke.mjs"
   },
   "devDependencies": {
     "@playwright/test": "1.64.1"

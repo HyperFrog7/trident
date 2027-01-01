@@ -33,6 +33,29 @@ export PATH="$JAVA_HOME/bin:$PATH"
 decompiled baseline live in `official/patches/java/` and are staged into the
 build by `stageOfficialJava`.
 
+
+## TeaVM fork and web runtime
+
+TeaVM is built from our reviewed fork at `HyperFrog7/trident-teavm`
+(`teavm-0.13.1-trident.1`). The release jars are checked against
+`third_party/teavm/manifest.json` by:
+
+```sh
+npm run fetch:teavm
+```
+
+The current web target is a minimal runtime probe that compiles with the fork,
+creates a WebGL2 canvas and paints a frame:
+
+```sh
+npm run build:web
+npm run smoke:web
+```
+
+`web/build/web/` holds `index.html`, `wasm-gc/trident.wasm` and
+`wasm-gc/trident.wasm-runtime.js`. The runtime is built with the Trident TeaVM
+jar overrides only; no Eaglercraft jars or sources are used.
+
 ## Phase 0
 
 Phase 0 fixes the baseline before the clean port starts:

@@ -5,3 +5,5 @@ plugins {
 rootProject.name = "trident"
 
 include("official")
+include("platform")
+include("web")
