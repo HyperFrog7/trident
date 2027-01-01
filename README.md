@@ -37,7 +37,7 @@ build by `stageOfficialJava`.
 ## TeaVM fork and web runtime
 
 TeaVM is built from our reviewed fork at `HyperFrog7/trident-teavm`
-(`teavm-0.13.1-trident.6`). The release jars are checked against
+(`teavm-0.13.1-trident.7`). The release jars are checked against
 `third_party/teavm/manifest.json` by:
 
 ```sh
