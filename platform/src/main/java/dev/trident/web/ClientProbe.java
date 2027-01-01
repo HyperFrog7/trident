@@ -13,6 +13,7 @@ import net.minecraft.client.User;
 import net.minecraft.client.main.GameConfig;
 import net.minecraft.server.Bootstrap;
 import com.mojang.blaze3d.platform.DisplayData;
+import com.mojang.blaze3d.systems.RenderSystem;
 
 /** Diagnostic entry point that attempts to construct the official client. */
 public final class ClientProbe {
@@ -33,6 +34,7 @@ public final class ClientProbe {
                 new GameConfig.GameData(false, "26.4.1", "release", true, true, false, false, null, true),
                 new GameConfig.QuickPlayData(null, GameConfig.QuickPlayVariant.DISABLED));
             Js.log("creating Minecraft");
+            RenderSystem.initRenderThread();
             new Minecraft(config);
             Js.log("Minecraft constructed");
             Js.set(Js.call(Js.global(), "getTridentStatus"), "diagnostic", "client-ok");
