@@ -201,7 +201,8 @@ public final class MemoryUtil {
     }
 
     public static ByteBuffer memRealloc(final ByteBuffer buffer, final int size) {
-        ByteBuffer replacement = ByteBuffer.allocate(Math.max(1, size)).order(ByteOrder.LITTLE_ENDIAN);
+        ByteBuffer replacement = ByteBuffer.allocate(Math.max(1, size))
+                .order(buffer != null ? buffer.order() : ByteOrder.LITTLE_ENDIAN);
         if (buffer != null) {
             int limit = Math.min(buffer.capacity(), replacement.capacity());
             ByteBuffer duplicate = buffer.duplicate();
@@ -209,6 +210,8 @@ public final class MemoryUtil {
             for (int i = 0; i < limit; i++) {
                 replacement.put(i, duplicate.get(i));
             }
+            replacement.limit(Math.min(buffer.limit(), replacement.capacity()));
+            replacement.position(Math.min(buffer.position(), replacement.limit()));
             memFree(buffer);
         }
         register(replacement);
