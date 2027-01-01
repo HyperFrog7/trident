@@ -28,4 +28,16 @@ public final class THttpHeaders {
         List<String> values = allValues(name);
         return values.isEmpty() ? java.util.Optional.empty() : java.util.Optional.of(values.get(0));
     }
+
+    public java.util.OptionalLong firstValueAsLong(String name) {
+        List<String> values = allValues(name);
+        if (values.isEmpty()) {
+            return java.util.OptionalLong.empty();
+        }
+        try {
+            return java.util.OptionalLong.of(Long.parseLong(values.get(0).trim()));
+        } catch (NumberFormatException e) {
+            return java.util.OptionalLong.empty();
+        }
+    }
 }

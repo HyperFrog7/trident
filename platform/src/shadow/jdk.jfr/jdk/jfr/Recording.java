@@ -9,4 +9,7 @@ public class Recording implements AutoCloseable {
     public void stop() { }
     public boolean isRunning() { return false; }
     public void close() { }
+    public long getId() { return 0L; }
+    public java.nio.file.Path getDestination() { return null; }
+    public void setDestination(java.nio.file.Path destination) { }
 }

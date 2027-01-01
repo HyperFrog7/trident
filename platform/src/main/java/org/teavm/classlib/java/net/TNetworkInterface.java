@@ -44,9 +44,11 @@ public final class TNetworkInterface {
     public boolean isUp() { return true; }
     public boolean isPointToPoint() { return false; }
     public boolean supportsMulticast() { return false; }
-    public List<InetAddress> getInetAddresses() { return Collections.emptyList(); }
-    public Enumeration<InetAddress> inetAddresses() {
-        return Collections.enumeration(getInetAddresses());
+    public Enumeration<InetAddress> getInetAddresses() {
+        return Collections.enumeration(Collections.emptyList());
+    }
+    public java.util.stream.Stream<InetAddress> inetAddresses() {
+        return java.util.stream.Stream.empty();
     }
     public List<java.net.InterfaceAddress> getInterfaceAddresses() { return Collections.emptyList(); }
     public List<TNetworkInterface> getSubInterfaces() { return Collections.emptyList(); }

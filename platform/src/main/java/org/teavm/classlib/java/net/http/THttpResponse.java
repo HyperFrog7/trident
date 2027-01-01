@@ -42,6 +42,63 @@ public interface THttpResponse<T> {
         java.net.http.HttpClient.Version version();
     }
 
+    final class BodySubscribers {
+        private BodySubscribers() {
+        }
+
+        public static BodySubscriber<InputStream> ofInputStream() {
+            return new BodySubscriber<InputStream>() {
+                private final java.util.concurrent.CompletableFuture<InputStream> body =
+                        java.util.concurrent.CompletableFuture.completedFuture(InputStream.nullInputStream());
+                @Override public void onSubscribe(java.util.concurrent.Flow.Subscription subscription) { }
+                @Override public void onNext(java.util.List<java.nio.ByteBuffer> item) { }
+                @Override public void onError(Throwable throwable) { }
+                @Override public void onComplete() { }
+                @Override public java.util.concurrent.CompletionStage<InputStream> getBody() { return body; }
+            };
+        }
+
+        public static BodySubscriber<byte[]> ofByteArray() {
+            return new BodySubscriber<byte[]>() {
+                private final java.util.concurrent.CompletableFuture<byte[]> body =
+                        java.util.concurrent.CompletableFuture.completedFuture(new byte[0]);
+                @Override public void onSubscribe(java.util.concurrent.Flow.Subscription subscription) { }
+                @Override public void onNext(java.util.List<java.nio.ByteBuffer> item) { }
+                @Override public void onError(Throwable throwable) { }
+                @Override public void onComplete() { }
+                @Override public java.util.concurrent.CompletionStage<byte[]> getBody() { return body; }
+            };
+        }
+
+        public static BodySubscriber<String> ofString(Charset charset) {
+            return new BodySubscriber<String>() {
+                private final java.util.concurrent.CompletableFuture<String> body =
+                        java.util.concurrent.CompletableFuture.completedFuture("");
+                @Override public void onSubscribe(java.util.concurrent.Flow.Subscription subscription) { }
+                @Override public void onNext(java.util.List<java.nio.ByteBuffer> item) { }
+                @Override public void onError(Throwable throwable) { }
+                @Override public void onComplete() { }
+                @Override public java.util.concurrent.CompletionStage<String> getBody() { return body; }
+            };
+        }
+
+        public static BodySubscriber<String> ofString() {
+            return ofString(StandardCharsets.UTF_8);
+        }
+
+        public static BodySubscriber<Void> discarding() {
+            return new BodySubscriber<Void>() {
+                private final java.util.concurrent.CompletableFuture<Void> body =
+                        java.util.concurrent.CompletableFuture.completedFuture(null);
+                @Override public void onSubscribe(java.util.concurrent.Flow.Subscription subscription) { }
+                @Override public void onNext(java.util.List<java.nio.ByteBuffer> item) { }
+                @Override public void onError(Throwable throwable) { }
+                @Override public void onComplete() { }
+                @Override public java.util.concurrent.CompletionStage<Void> getBody() { return body; }
+            };
+        }
+    }
+
     final class BodyHandlers {
         private BodyHandlers() {
         }

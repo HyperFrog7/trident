@@ -1,5 +1,6 @@
 package org.lwjgl.system;
 
+import java.nio.CharBuffer;
 import java.nio.Buffer;
 import java.nio.ByteBuffer;
 import java.nio.ByteOrder;
@@ -134,6 +135,24 @@ public final class MemoryUtil {
         if (buffer instanceof ByteBuffer byteBuffer) {
             memFree(byteBuffer);
         }
+    }
+
+    public static void memFree(final IntBuffer buffer) {
+    }
+
+    public static void memFree(final LongBuffer buffer) {
+    }
+
+    public static void memFree(final ShortBuffer buffer) {
+    }
+
+    public static void memFree(final FloatBuffer buffer) {
+    }
+
+    public static void memFree(final DoubleBuffer buffer) {
+    }
+
+    public static void memFree(final CharBuffer buffer) {
     }
 
     public static void nmemFree(final long address) {

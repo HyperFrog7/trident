@@ -3,7 +3,7 @@ import org.teavm.gradle.api.OptimizationLevel
 val forkDir = providers.gradleProperty("teavmForkDir")
 	.orElse(rootDir.resolve("third_party/teavm").absolutePath)
 	.get()
-val forkVersion = "0.13.1-trident.11"
+val forkVersion = "0.13.1-trident.13"
 
 buildscript {
 	val forkDir = providers.gradleProperty("teavmForkDir")
@@ -13,8 +13,8 @@ buildscript {
 		mavenCentral()
 	}
 	dependencies {
-		classpath(files("$forkDir/teavm-core-0.13.1-trident.11.jar"))
-		classpath(files("$forkDir/teavm-jso-impl-0.13.1-trident.11.jar"))
+		classpath(files("$forkDir/teavm-core-0.13.1-trident.13.jar"))
+		classpath(files("$forkDir/teavm-jso-impl-0.13.1-trident.13.jar"))
 		classpath("org.teavm:teavm-core:0.13.1")
 		classpath("org.teavm:teavm-jso-impl:0.13.1")
 	}

@@ -12,11 +12,15 @@ public class FT_Bitmap {
         return 0;
     }
 
-    public int pixel_mode() {
+    public byte pixel_mode() {
         return 2;
     }
 
     public ByteBuffer buffer(final long size) {
         return ByteBuffer.allocate((int) Math.max(0L, Math.min(size, Integer.MAX_VALUE)));
+    }
+
+    public ByteBuffer buffer(final int size) {
+        return buffer((long) size);
     }
 }
