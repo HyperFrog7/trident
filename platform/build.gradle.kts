@@ -19,7 +19,7 @@ dependencies {
 	api("org.teavm:teavm-interop:0.13.1")
 	api("org.teavm:teavm-jso:0.13.1")
 	api("org.teavm:teavm-jso-apis:0.13.1")
-	compileOnly(files("$teavmForkDir/teavm-core-0.13.1-trident.16.jar"))
+	compileOnly(files("$teavmForkDir/teavm-core-0.13.1-trident.17.jar"))
 }
 
 val shadowModuleCompiles = mapOf(
