@@ -29,6 +29,7 @@ window.getTridentStatus = () => status;
     return;
   }
   const teavm = await TeaVM.wasmGC.load("wasm-gc/trident.wasm", {
+  stackDeobfuscator: { enabled: new URLSearchParams(location.search).has("debug") },
   installImports(o) {
     if (o.teavmConsole) {
       o.teavmConsole.putcharStdout = c => console.log(String.fromCharCode(c));
