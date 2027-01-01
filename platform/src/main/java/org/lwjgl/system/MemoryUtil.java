@@ -210,8 +210,7 @@ public final class MemoryUtil {
             for (int i = 0; i < limit; i++) {
                 replacement.put(i, duplicate.get(i));
             }
-            replacement.limit(Math.min(buffer.limit(), replacement.capacity()));
-            replacement.position(Math.min(buffer.position(), replacement.limit()));
+            replacement.position(Math.min(buffer.position(), replacement.capacity()));
             memFree(buffer);
         }
         register(replacement);
