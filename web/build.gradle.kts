@@ -75,11 +75,27 @@ teavm {
 	}
 }
 
+val buildAssetPack by tasks.registering(Exec::class) {
+	group = "build"
+	description = "Packs the vanilla resource tree for the browser resource store"
+	val sourceDir = rootProject.file("official/26.4.1")
+	val outDir = layout.buildDirectory.dir("asset-pack")
+	inputs.dir(sourceDir.resolve("assets"))
+	outputs.dir(outDir)
+	commandLine(
+		"node",
+		rootProject.file("scripts/build-asset-pack.mjs").absolutePath,
+		sourceDir.absolutePath,
+		outDir.get().file("trident-assets.pack.gz").asFile.absolutePath
+	)
+}
+
 val assembleWeb by tasks.registering(Sync::class) {
 	group = "build"
 	description = "Assembles the browser runtime into web/build/web"
-	dependsOn("generateWasmGC", "copyWasmGCRuntime")
+	dependsOn("generateWasmGC", "copyWasmGCRuntime", buildAssetPack)
 	from(layout.projectDirectory.dir("src/main/webapp"))
+	from(layout.buildDirectory.dir("asset-pack"))
 	from(layout.buildDirectory.dir("generated/teavm/wasm-gc")) {
 		into("wasm-gc")
 	}

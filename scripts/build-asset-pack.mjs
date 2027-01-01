@@ -1,0 +1,80 @@
+#!/usr/bin/env node
+import { createReadStream, existsSync, readFileSync, readdirSync, statSync, writeFileSync, mkdirSync } from "node:fs";
+import { dirname, join, relative, resolve, sep } from "node:path";
+import { gzipSync } from "node:zlib";
+
+const sourceDir = resolve(process.argv[2] ?? "official/26.4.1");
+const outputPath = resolve(process.argv[3] ?? "web/src/main/webapp/trident-assets.pack.gz");
+
+function walk(dir, out) {
+	for (const entry of readdirSync(dir, { withFileTypes: true })) {
+		const full = join(dir, entry.name);
+		if (entry.isDirectory()) {
+			walk(full, out);
+		} else if (entry.isFile()) {
+			out.push(full);
+		}
+	}
+}
+
+const files = [];
+const assetsDir = join(sourceDir, "assets");
+if (!existsSync(assetsDir)) {
+	console.error(`missing assets directory: ${assetsDir}\n`);
+	process.exit(1);
+}
+walk(assetsDir, files);
+for (const name of ["pack.png", "version.json", "pack.mcmeta"]) {
+	const full = join(sourceDir, name);
+	if (existsSync(full) && statSync(full).isFile()) {
+		files.push(full);
+	}
+}
+
+const entries = files
+	.map((full) => ({
+		path: relative(sourceDir, full).split(sep).join("/"),
+		data: readFileSync(full)
+	}))
+	.sort((a, b) => (a.path < b.path ? -1 : a.path > b.path ? 1 : 0));
+
+const headerSize = 12 + entries.reduce((sum, e) => sum + 2 + Buffer.byteLength(e.path) + 8, 0);
+const totalPayload = entries.reduce((sum, e) => sum + e.data.length, 0);
+const buffer = Buffer.allocUnsafe(headerSize + totalPayload);
+buffer.write("TRIDPK01", 0, "ascii");
+buffer.writeUInt32LE(entries.length, 8);
+
+let cursor = 12;
+let offset = 0;
+for (const entry of entries) {
+	const pathBytes = Buffer.from(entry.path, "utf8");
+	if (pathBytes.length > 0xffff) {
+		throw new Error(`path too long: ${entry.path}`);
+	}
+	buffer.writeUInt16LE(pathBytes.length, cursor);
+	cursor += 2;
+	pathBytes.copy(buffer, cursor);
+	cursor += pathBytes.length;
+	buffer.writeUInt32LE(offset, cursor);
+	buffer.writeUInt32LE(entry.data.length, cursor + 4);
+	cursor += 8;
+	offset += entry.data.length;
+}
+if (cursor !== headerSize) {
+	throw new Error("header size mismatch");
+}
+for (const entry of entries) {
+	entry.data.copy(buffer, cursor);
+	cursor += entry.data.length;
+}
+if (cursor !== buffer.length) {
+	throw new Error("payload size mismatch");
+}
+
+const compressed = gzipSync(buffer, { level: 9 });
+mkdirSync(dirname(outputPath), { recursive: true });
+writeFileSync(outputPath, compressed);
+console.log(
+	`asset pack: ${entries.length} files, ${(buffer.length / 1048576).toFixed(1)} MiB raw, ` +
+	`${(compressed.length / 1048576).toFixed(1)} MiB gzipped -> ${outputPath}`
+);
