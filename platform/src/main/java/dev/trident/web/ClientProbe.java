@@ -40,6 +40,9 @@ public final class ClientProbe {
             Js.set(Js.call(Js.global(), "getTridentStatus"), "diagnostic", "client-ok");
         } catch (Throwable throwable) {
             Js.error("ClientProbe failed: " + throwable);
+            for (StackTraceElement frame : throwable.getStackTrace()) {
+                Js.error("  at " + frame);
+            }
             throw throwable;
         }
     }
