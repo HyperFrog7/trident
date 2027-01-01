@@ -1,0 +1,707 @@
+{
+  "format": "trident-oracle-bench-v1",
+  "label": "oracle-161a3d67-local-headless-swiftshader",
+  "environment": {
+    "platform": "linux",
+    "arch": "x64",
+    "node": "v26.13.1",
+    "cpu": "AMD Ryzen 5 7520U with Radeon Graphics",
+    "cores": 8,
+    "totalMemBytes": 7513001984,
+    "loadavgAtStart": [
+      1.98,
+      2.08,
+      2.52
+    ],
+    "timestamp": "2027-01-01T10:09:22.373Z",
+    "hostname": "devoce"
+  },
+  "browser": {
+    "chromium": "/usr/bin/chromium",
+    "version": "Chromium 158.0.8127.88 Arch Linux",
+    "headless": true,
+    "args": [
+      "--no-sandbox",
+      "--disable-dev-shm-usage",
+      "--use-gl=angle",
+      "--use-angle=swiftshader",
+      "--enable-unsafe-swiftshader",
+      "--ignore-gpu-blocklist",
+      "--enable-webgl",
+      "--autoplay-policy=no-user-gesture-required"
+    ]
+  },
+  "oracle": {
+    "path": "/home/e/repos/trident-oracle/minecraft-web-161a3d67.html",
+    "bytes": 244132042,
+    "sha256": "bb1325e63faf387204363aae8ec84c77bcf2861e0622344b90cfc846bc53772c"
+  },
+  "options": {
+    "repeats": 3,
+    "timeoutSec": 140,
+    "sampleMs": 5000,
+    "viewport": {
+      "width": 1280,
+      "height": 720
+    }
+  },
+  "runs": [
+    {
+      "run": 1,
+      "startedAt": "2027-01-01T10:09:22.793Z",
+      "ok": true,
+      "timedOut": false,
+      "loadMs": 7297,
+      "menuReadyMs": 34458,
+      "gameReadyMs": 34693,
+      "firstFrameReadyMs": 34693,
+      "navigation": {
+        "domContentLoadedMs": 7152,
+        "loadEventMs": 7292.299999998882,
+        "responseEndMs": 2947.89999999851,
+        "transferSize": 244132342,
+        "encodedBodySize": 244132042,
+        "decodedBodySize": 244132042
+      },
+      "ready": {
+        "gameReady": true,
+        "menuReady": true,
+        "worldReady": false,
+        "terrainReady": false,
+        "liteMode": false,
+        "title": "Eaglercraft 26.4.1 U1",
+        "readyState": "complete",
+        "loadingVisible": false,
+        "canvas": {
+          "width": 1280,
+          "height": 720
+        }
+      },
+      "canvasSample": {
+        "width": 1280,
+        "height": 720,
+        "center": [
+          239,
+          50,
+          61,
+          255
+        ],
+        "corner": [
+          239,
+          50,
+          61,
+          255
+        ]
+      },
+      "frameSample": {
+        "frames": 246,
+        "windowMs": 5003.5,
+        "fps": 49.00196007840318,
+        "meanIntervalMs": 20.407346938775493,
+        "medianIntervalMs": 16.69999999999709,
+        "p95IntervalMs": 33.400000000001455,
+        "maxIntervalMs": 116.69999999999709
+      },
+      "memory": {
+        "afterLoad": {
+          "metrics": {
+            "JSHeapUsedSize": 116859008,
+            "JSHeapTotalSize": 133574656,
+            "Documents": 1,
+            "Nodes": 82,
+            "Frames": 1,
+            "LayoutCount": 3,
+            "TaskDuration": 7.29724,
+            "ScriptDuration": 0.443109
+          },
+          "runtimeHeap": {
+            "usedSize": 116916548,
+            "totalSize": 133574656,
+            "embedderHeapUsedSize": 1275016,
+            "backingStorageSize": 125249
+          },
+          "performanceMemory": {
+            "usedJSHeapSize": 123000000,
+            "totalJSHeapSize": 123000000,
+            "jsHeapSizeLimit": 3760000000
+          },
+          "process": {
+            "processes": 9,
+            "rssBytes": 2202140672
+          }
+        },
+        "ready": {
+          "metrics": {
+            "JSHeapUsedSize": 615813540,
+            "JSHeapTotalSize": 676843520,
+            "Documents": 1,
+            "Nodes": 81,
+            "Frames": 1,
+            "LayoutCount": 8,
+            "TaskDuration": 30.883585,
+            "ScriptDuration": 23.83749
+          },
+          "runtimeHeap": {
+            "usedSize": 615913764,
+            "totalSize": 676843520,
+            "embedderHeapUsedSize": 2155096,
+            "backingStorageSize": 172755875
+          },
+          "performanceMemory": {
+            "usedJSHeapSize": 123000000,
+            "totalJSHeapSize": 123000000,
+            "jsHeapSizeLimit": 3760000000
+          },
+          "process": {
+            "processes": 10,
+            "rssBytes": 3104890880
+          }
+        },
+        "afterSample": {
+          "metrics": {
+            "JSHeapUsedSize": 632176040,
+            "JSHeapTotalSize": 683347968,
+            "Documents": 1,
+            "Nodes": 81,
+            "Frames": 1,
+            "LayoutCount": 9,
+            "TaskDuration": 32.732601,
+            "ScriptDuration": 25.519126
+          },
+          "runtimeHeap": {
+            "usedSize": 632180580,
+            "totalSize": 683347968,
+            "embedderHeapUsedSize": 2787952,
+            "backingStorageSize": 178357843
+          },
+          "performanceMemory": {
+            "usedJSHeapSize": 123000000,
+            "totalJSHeapSize": 123000000,
+            "jsHeapSizeLimit": 3760000000
+          },
+          "process": {
+            "processes": 10,
+            "rssBytes": 3197997056
+          }
+        }
+      },
+      "consoleErrors": [
+        {
+          "atMs": 21618,
+          "text": "[10:09:44][Render thread/WARN][Minecraft]: Not setting icon for unrecognized platform: UNKNOWN"
+        }
+      ],
+      "pageErrors": [],
+      "bootMarkers": [
+        {
+          "atMs": 7767,
+          "type": "log",
+          "text": "ClientMain: [INFO] registering crash handlers"
+        },
+        {
+          "atMs": 15069,
+          "type": "log",
+          "text": "[10:09:37+861][main/INFO][ClientMain]: eagler: web boot OK"
+        },
+        {
+          "atMs": 15070,
+          "type": "log",
+          "text": "[10:09:37+862][main/INFO][ClientMain]: eagler: 29017 resources loaded from EPK"
+        },
+        {
+          "atMs": 15070,
+          "type": "log",
+          "text": "eagler: web boot OK (29017 assets)"
+        },
+        {
+          "atMs": 15077,
+          "type": "log",
+          "text": "eagler-gzip-selftest: OK (48 bytes compressed, round-trip verified)"
+        }
+      ],
+      "screenshot": "/home/e/repos/trident/bench/results/oracle-title.png",
+      "error": null,
+      "totalMs": 40239,
+      "browserInfo": {
+        "chromium": "/usr/bin/chromium",
+        "version": "Chromium 158.0.8127.88 Arch Linux",
+        "headless": true,
+        "args": [
+          "--no-sandbox",
+          "--disable-dev-shm-usage",
+          "--use-gl=angle",
+          "--use-angle=swiftshader",
+          "--enable-unsafe-swiftshader",
+          "--ignore-gpu-blocklist",
+          "--enable-webgl",
+          "--autoplay-policy=no-user-gesture-required"
+        ]
+      }
+    },
+    {
+      "run": 2,
+      "startedAt": "2027-01-01T10:10:03.032Z",
+      "ok": true,
+      "timedOut": false,
+      "loadMs": 7409,
+      "menuReadyMs": 34607,
+      "gameReadyMs": 34900,
+      "firstFrameReadyMs": 34900,
+      "navigation": {
+        "domContentLoadedMs": 7144.300000000745,
+        "loadEventMs": 7403.9000000003725,
+        "responseEndMs": 2878.4000000003725,
+        "transferSize": 244132342,
+        "encodedBodySize": 244132042,
+        "decodedBodySize": 244132042
+      },
+      "ready": {
+        "gameReady": true,
+        "menuReady": true,
+        "worldReady": false,
+        "terrainReady": false,
+        "liteMode": false,
+        "title": "Eaglercraft 26.4.1 U1",
+        "readyState": "complete",
+        "loadingVisible": false,
+        "canvas": {
+          "width": 1280,
+          "height": 720
+        }
+      },
+      "canvasSample": {
+        "width": 1280,
+        "height": 720,
+        "center": [
+          239,
+          50,
+          61,
+          255
+        ],
+        "corner": [
+          239,
+          50,
+          61,
+          255
+        ]
+      },
+      "frameSample": {
+        "frames": 254,
+        "windowMs": 5019.10000000149,
+        "fps": 50.433569221568824,
+        "meanIntervalMs": 19.82806324110672,
+        "medianIntervalMs": 16.69999999999709,
+        "p95IntervalMs": 33.400000000001455,
+        "maxIntervalMs": 133.40000000000146
+      },
+      "memory": {
+        "afterLoad": {
+          "metrics": {
+            "JSHeapUsedSize": 116752040,
+            "JSHeapTotalSize": 133312512,
+            "Documents": 1,
+            "Nodes": 82,
+            "Frames": 1,
+            "LayoutCount": 3,
+            "TaskDuration": 7.408394,
+            "ScriptDuration": 0.431919
+          },
+          "runtimeHeap": {
+            "usedSize": 116808280,
+            "totalSize": 133312512,
+            "embedderHeapUsedSize": 1274944,
+            "backingStorageSize": 125249
+          },
+          "performanceMemory": {
+            "usedJSHeapSize": 123000000,
+            "totalJSHeapSize": 123000000,
+            "jsHeapSizeLimit": 3760000000
+          },
+          "process": {
+            "processes": 9,
+            "rssBytes": 2061275136
+          }
+        },
+        "ready": {
+          "metrics": {
+            "JSHeapUsedSize": 615370808,
+            "JSHeapTotalSize": 679161856,
+            "Documents": 1,
+            "Nodes": 81,
+            "Frames": 1,
+            "LayoutCount": 8,
+            "TaskDuration": 31.165634,
+            "ScriptDuration": 23.958654
+          },
+          "runtimeHeap": {
+            "usedSize": 615446712,
+            "totalSize": 679161856,
+            "embedderHeapUsedSize": 2158720,
+            "backingStorageSize": 172760047
+          },
+          "performanceMemory": {
+            "usedJSHeapSize": 123000000,
+            "totalJSHeapSize": 123000000,
+            "jsHeapSizeLimit": 3760000000
+          },
+          "process": {
+            "processes": 10,
+            "rssBytes": 2748870656
+          }
+        },
+        "afterSample": {
+          "metrics": {
+            "JSHeapUsedSize": 611473920,
+            "JSHeapTotalSize": 688078848,
+            "Documents": 1,
+            "Nodes": 81,
+            "Frames": 1,
+            "LayoutCount": 9,
+            "TaskDuration": 33.191545,
+            "ScriptDuration": 25.802385
+          },
+          "runtimeHeap": {
+            "usedSize": 611566128,
+            "totalSize": 688078848,
+            "embedderHeapUsedSize": 2782328,
+            "backingStorageSize": 173137449
+          },
+          "performanceMemory": {
+            "usedJSHeapSize": 123000000,
+            "totalJSHeapSize": 123000000,
+            "jsHeapSizeLimit": 3760000000
+          },
+          "process": {
+            "processes": 10,
+            "rssBytes": 2858057728
+          }
+        }
+      },
+      "consoleErrors": [
+        {
+          "atMs": 21717,
+          "text": "[10:10:24][Render thread/WARN][Minecraft]: Not setting icon for unrecognized platform: UNKNOWN"
+        }
+      ],
+      "pageErrors": [],
+      "bootMarkers": [
+        {
+          "atMs": 7818,
+          "type": "log",
+          "text": "ClientMain: [INFO] registering crash handlers"
+        },
+        {
+          "atMs": 15251,
+          "type": "log",
+          "text": "[10:10:18+282][main/INFO][ClientMain]: eagler: web boot OK"
+        },
+        {
+          "atMs": 15251,
+          "type": "log",
+          "text": "[10:10:18+282][main/INFO][ClientMain]: eagler: 29017 resources loaded from EPK"
+        },
+        {
+          "atMs": 15251,
+          "type": "log",
+          "text": "eagler: web boot OK (29017 assets)"
+        },
+        {
+          "atMs": 15258,
+          "type": "log",
+          "text": "eagler-gzip-selftest: OK (48 bytes compressed, round-trip verified)"
+        }
+      ],
+      "screenshot": "/home/e/repos/trident/bench/results/oracle-title-run2.png",
+      "error": null,
+      "totalMs": 40556,
+      "browserInfo": {
+        "chromium": "/usr/bin/chromium",
+        "version": "Chromium 158.0.8127.88 Arch Linux",
+        "headless": true,
+        "args": [
+          "--no-sandbox",
+          "--disable-dev-shm-usage",
+          "--use-gl=angle",
+          "--use-angle=swiftshader",
+          "--enable-unsafe-swiftshader",
+          "--ignore-gpu-blocklist",
+          "--enable-webgl",
+          "--autoplay-policy=no-user-gesture-required"
+        ]
+      }
+    },
+    {
+      "run": 3,
+      "startedAt": "2027-01-01T10:10:43.589Z",
+      "ok": true,
+      "timedOut": false,
+      "loadMs": 7331,
+      "menuReadyMs": 34775,
+      "gameReadyMs": 35054,
+      "firstFrameReadyMs": 35054,
+      "navigation": {
+        "domContentLoadedMs": 7195.9000000003725,
+        "loadEventMs": 7324.699999999255,
+        "responseEndMs": 2935.5,
+        "transferSize": 244132342,
+        "encodedBodySize": 244132042,
+        "decodedBodySize": 244132042
+      },
+      "ready": {
+        "gameReady": true,
+        "menuReady": true,
+        "worldReady": false,
+        "terrainReady": false,
+        "liteMode": false,
+        "title": "Eaglercraft 26.4.1 U1",
+        "readyState": "complete",
+        "loadingVisible": false,
+        "canvas": {
+          "width": 1280,
+          "height": 720
+        }
+      },
+      "canvasSample": {
+        "width": 1280,
+        "height": 720,
+        "center": [
+          239,
+          50,
+          61,
+          255
+        ],
+        "corner": [
+          239,
+          50,
+          61,
+          255
+        ]
+      },
+      "frameSample": {
+        "frames": 246,
+        "windowMs": 5010.700000001118,
+        "fps": 49.00196007840311,
+        "meanIntervalMs": 20.40734693877552,
+        "medianIntervalMs": 16.69999999999709,
+        "p95IntervalMs": 33.39999999999418,
+        "maxIntervalMs": 133.40000000000146
+      },
+      "memory": {
+        "afterLoad": {
+          "metrics": {
+            "JSHeapUsedSize": 116763784,
+            "JSHeapTotalSize": 133574656,
+            "Documents": 1,
+            "Nodes": 83,
+            "Frames": 1,
+            "LayoutCount": 2,
+            "TaskDuration": 7.316773,
+            "ScriptDuration": 0.416824
+          },
+          "runtimeHeap": {
+            "usedSize": 116800484,
+            "totalSize": 133574656,
+            "embedderHeapUsedSize": 1286264,
+            "backingStorageSize": 125249
+          },
+          "performanceMemory": {
+            "usedJSHeapSize": 123000000,
+            "totalJSHeapSize": 123000000,
+            "jsHeapSizeLimit": 3760000000
+          },
+          "process": {
+            "processes": 9,
+            "rssBytes": 2251341824
+          }
+        },
+        "ready": {
+          "metrics": {
+            "JSHeapUsedSize": 615321928,
+            "JSHeapTotalSize": 678113280,
+            "Documents": 1,
+            "Nodes": 81,
+            "Frames": 1,
+            "LayoutCount": 7,
+            "TaskDuration": 31.304621,
+            "ScriptDuration": 24.205539
+          },
+          "runtimeHeap": {
+            "usedSize": 615409408,
+            "totalSize": 678113280,
+            "embedderHeapUsedSize": 2157608,
+            "backingStorageSize": 172755363
+          },
+          "performanceMemory": {
+            "usedJSHeapSize": 123000000,
+            "totalJSHeapSize": 123000000,
+            "jsHeapSizeLimit": 3760000000
+          },
+          "process": {
+            "processes": 10,
+            "rssBytes": 2765905920
+          }
+        },
+        "afterSample": {
+          "metrics": {
+            "JSHeapUsedSize": 632133476,
+            "JSHeapTotalSize": 684879872,
+            "Documents": 1,
+            "Nodes": 81,
+            "Frames": 1,
+            "LayoutCount": 8,
+            "TaskDuration": 33.288014,
+            "ScriptDuration": 26.024985
+          },
+          "runtimeHeap": {
+            "usedSize": 632248876,
+            "totalSize": 684879872,
+            "embedderHeapUsedSize": 2778208,
+            "backingStorageSize": 178074733
+          },
+          "performanceMemory": {
+            "usedJSHeapSize": 123000000,
+            "totalJSHeapSize": 123000000,
+            "jsHeapSizeLimit": 3760000000
+          },
+          "process": {
+            "processes": 10,
+            "rssBytes": 2789216256
+          }
+        }
+      },
+      "consoleErrors": [
+        {
+          "atMs": 21589,
+          "text": "[10:11:05][Render thread/WARN][Minecraft]: Not setting icon for unrecognized platform: UNKNOWN"
+        }
+      ],
+      "pageErrors": [],
+      "bootMarkers": [
+        {
+          "atMs": 7760,
+          "type": "log",
+          "text": "ClientMain: [INFO] registering crash handlers"
+        },
+        {
+          "atMs": 15082,
+          "type": "log",
+          "text": "[10:10:58+670][main/INFO][ClientMain]: eagler: web boot OK"
+        },
+        {
+          "atMs": 15082,
+          "type": "log",
+          "text": "[10:10:58+670][main/INFO][ClientMain]: eagler: 29017 resources loaded from EPK"
+        },
+        {
+          "atMs": 15083,
+          "type": "log",
+          "text": "eagler: web boot OK (29017 assets)"
+        },
+        {
+          "atMs": 15089,
+          "type": "log",
+          "text": "eagler-gzip-selftest: OK (48 bytes compressed, round-trip verified)"
+        }
+      ],
+      "screenshot": "/home/e/repos/trident/bench/results/oracle-title-run3.png",
+      "error": null,
+      "totalMs": 40692,
+      "browserInfo": {
+        "chromium": "/usr/bin/chromium",
+        "version": "Chromium 158.0.8127.88 Arch Linux",
+        "headless": true,
+        "args": [
+          "--no-sandbox",
+          "--disable-dev-shm-usage",
+          "--use-gl=angle",
+          "--use-angle=swiftshader",
+          "--enable-unsafe-swiftshader",
+          "--ignore-gpu-blocklist",
+          "--enable-webgl",
+          "--autoplay-policy=no-user-gesture-required"
+        ]
+      }
+    }
+  ],
+  "summary": {
+    "runs": 3,
+    "ok": 3,
+    "loadMs": {
+      "n": 3,
+      "min": 7297,
+      "median": 7331,
+      "max": 7409,
+      "p95": 7331
+    },
+    "menuReadyMs": {
+      "n": 3,
+      "min": 34458,
+      "median": 34607,
+      "max": 34775,
+      "p95": 34607
+    },
+    "gameReadyMs": {
+      "n": 3,
+      "min": 34693,
+      "median": 34900,
+      "max": 35054,
+      "p95": 34900
+    },
+    "firstFrameReadyMs": {
+      "n": 3,
+      "min": 34693,
+      "median": 34900,
+      "max": 35054,
+      "p95": 34900
+    },
+    "fps": {
+      "n": 3,
+      "min": 49.00196007840311,
+      "median": 49.00196007840318,
+      "max": 50.433569221568824,
+      "p95": 49.00196007840318
+    },
+    "medianFrameMs": {
+      "n": 3,
+      "min": 16.69999999999709,
+      "median": 16.69999999999709,
+      "max": 16.69999999999709,
+      "p95": 16.69999999999709
+    },
+    "p95FrameMs": {
+      "n": 3,
+      "min": 33.39999999999418,
+      "median": 33.400000000001455,
+      "max": 33.400000000001455,
+      "p95": 33.400000000001455
+    },
+    "titleJsHeapUsedBytes": {
+      "n": 3,
+      "min": 615409408,
+      "median": 615446712,
+      "max": 615913764,
+      "p95": 615446712
+    },
+    "titleProcessRssBytes": {
+      "n": 3,
+      "min": 2748870656,
+      "median": 2765905920,
+      "max": 3104890880,
+      "p95": 2765905920
+    },
+    "afterSampleJsHeapUsedBytes": {
+      "n": 3,
+      "min": 611566128,
+      "median": 632180580,
+      "max": 632248876,
+      "p95": 632180580
+    },
+    "afterSampleProcessRssBytes": {
+      "n": 3,
+      "min": 2789216256,
+      "median": 2858057728,
+      "max": 3197997056,
+      "p95": 2858057728
+    }
+  }
+}
