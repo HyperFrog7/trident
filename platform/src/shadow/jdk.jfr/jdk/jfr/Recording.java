@@ -36,4 +36,35 @@ public class Recording implements AutoCloseable {
 
     public void setDestination(java.nio.file.Path destination) {
     }
+
+    public Recording enable(Class<? extends Event> eventClass) {
+        return this;
+    }
+
+    public Recording disable(Class<? extends Event> eventClass) {
+        return this;
+    }
+
+    public EventSettings enable(String name) {
+        return new EventSettings(true);
+    }
+
+    public EventSettings disable(String name) {
+        return new EventSettings(false);
+    }
+
+    public void setDumpOnExit(boolean dumpOnExit) {
+    }
+
+    public void setToDisk(boolean toDisk) {
+    }
+
+    public void setName(String name) {
+    }
+
+    public void setMaxSize(long maxSize) {
+    }
+
+    public void setMaxAge(java.time.Duration maxAge) {
+    }
 }
