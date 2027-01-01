@@ -10,6 +10,9 @@ public final class ResourceStore {
     @JSBody(params = { "path" }, script = "return globalThis.__tridentPackGet ? globalThis.__tridentPackGet(path) : null;")
     public static native String get(String path);
 
+    @JSBody(params = { "path" }, script = "return !!(globalThis.__tridentPackHas && globalThis.__tridentPackHas(path));")
+    public static native boolean has(String path);
+
     @JSBody(params = { "prefix" }, script = "return globalThis.__tridentPackList ? globalThis.__tridentPackList(prefix) : '';")
     public static native String list(String prefix);
 

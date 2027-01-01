@@ -49,6 +49,9 @@
       }
       return toBase64(archive.bytes, archive.base + entry[0], entry[1]);
     };
+    window.__tridentPackHas = function (path) {
+      return archive.index.has(path);
+    };
     window.__tridentPackList = function (prefix) {
       const result = [];
       for (const path of archive.index.keys()) {

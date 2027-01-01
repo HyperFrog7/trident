@@ -43,7 +43,7 @@ final class TridentPackResources extends AbstractPackMetadataResources implement
     @Override
     public @Nullable IoSupplier<InputStream> getRootResource(final String... path) {
         String joined = String.join("/", path);
-        if (ResourceStore.get(joined) == null) {
+        if (!ResourceStore.has(joined)) {
             return null;
         }
         return () -> open(joined);
@@ -74,7 +74,7 @@ final class TridentPackResources extends AbstractPackMetadataResources implement
     @Override
     public @Nullable IoSupplier<InputStream> getResource(final PackType type, final Identifier location) {
         String path = type.getDirectory() + "/" + location.getNamespace() + "/" + location.getPath();
-        if (ResourceStore.get(path) == null) {
+        if (!ResourceStore.has(path)) {
             return null;
         }
         return () -> open(path);
