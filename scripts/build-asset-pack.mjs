@@ -18,12 +18,14 @@ function walk(dir, out) {
 }
 
 const files = [];
-const assetsDir = join(sourceDir, "assets");
-if (!existsSync(assetsDir)) {
-	console.error(`missing assets directory: ${assetsDir}\n`);
-	process.exit(1);
+for (const required of ["assets", "data"]) {
+	const dir = join(sourceDir, required);
+	if (!existsSync(dir)) {
+		console.error(`missing resource directory: ${dir}\n`);
+		process.exit(1);
+	}
+	walk(dir, files);
 }
-walk(assetsDir, files);
 for (const name of ["pack.png", "version.json", "pack.mcmeta"]) {
 	const full = join(sourceDir, name);
 	if (existsSync(full) && statSync(full).isFile()) {
