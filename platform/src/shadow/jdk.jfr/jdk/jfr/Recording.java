@@ -37,12 +37,12 @@ public class Recording implements AutoCloseable {
     public void setDestination(java.nio.file.Path destination) {
     }
 
-    public Recording enable(Class<? extends Event> eventClass) {
-        return this;
+    public EventSettings enable(Class<? extends Event> eventClass) {
+        return new EventSettings(false);
     }
 
-    public Recording disable(Class<? extends Event> eventClass) {
-        return this;
+    public EventSettings disable(Class<? extends Event> eventClass) {
+        return new EventSettings(false);
     }
 
     public EventSettings enable(String name) {
