@@ -11,6 +11,7 @@ import net.minecraft.SharedConstants;
 import net.minecraft.client.ClientBootstrap;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.User;
+import net.minecraft.client.gui.screens.TitleScreen;
 import net.minecraft.client.main.GameConfig;
 import net.minecraft.server.Bootstrap;
 import org.teavm.jso.JSExport;
@@ -19,6 +20,7 @@ import org.teavm.jso.JSObject;
 public final class TridentMain {
     private static JSObject canvas;
     private static boolean ready;
+    private static boolean titleReady;
     private static Minecraft minecraft;
 
     private TridentMain() {
@@ -85,5 +87,12 @@ public final class TridentMain {
             return;
         }
         Js.setNumber(Js.global(), "__tridentFrameTime", timeSeconds);
+        if (!titleReady && minecraft != null && minecraft.gui.screen() instanceof TitleScreen) {
+            titleReady = true;
+            JSObject status = Js.call(Js.global(), "getTridentStatus");
+            Js.set(status, "titleReady", "true");
+            Js.setNumber(status, "titleReadyAt", Js.now());
+            Js.log("title screen ready");
+        }
     }
 }
