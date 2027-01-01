@@ -5,6 +5,9 @@ public class Recording implements AutoCloseable {
     public Recording() {
     }
 
+    public Recording(Configuration configuration) {
+    }
+
     public String getName() {
         return "browser";
     }
