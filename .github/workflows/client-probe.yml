@@ -19,6 +19,10 @@ on:
         description: Include TeaVM debug information
         required: false
         default: 'false'
+      fast:
+        description: Use TeaVM fast (imprecise) dependency analysis
+        required: false
+        default: 'true'
 
 permissions:
   contents: read
@@ -63,10 +67,12 @@ jobs:
           OPTIMIZATION: ${{ inputs.optimization }}
           HEAP: ${{ inputs.heap }}
           DEBUG: ${{ inputs.debug }}
+          FAST: ${{ inputs.fast }}
         run: |
           ./gradlew :web:assembleWeb "-PtridentMain=${MAIN_CLASS}" \
             "-PtridentOptimization=${OPTIMIZATION}" \
             "-PtridentDebug=${DEBUG}" \
+            "-Pteavm.fastGlobalAnalysis=${FAST}" \
             "-Dorg.gradle.jvmargs=-Xmx${HEAP} -Xss32m -XX:MaxMetaspaceSize=1g" \
             --no-daemon --console=plain --stacktrace
       - uses: actions/upload-artifact@v4
