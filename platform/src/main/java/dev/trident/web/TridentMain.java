@@ -1,18 +1,25 @@
 package dev.trident.web;
 
+import com.mojang.blaze3d.platform.DisplayData;
 import dev.trident.browser.Js;
-import dev.trident.webgl2.WebGl2Diagnostics;
-import com.mojang.renderpearl.api.device.GpuBackend;
-import com.mojang.renderpearl.api.device.GpuDebugOptions;
-import com.mojang.renderpearl.api.device.GpuDevice;
-import net.minecraft.client.PreferredGraphicsApi;
+import java.io.File;
+import java.net.Proxy;
+import java.util.Optional;
+import java.util.OptionalInt;
+import java.util.UUID;
+import net.minecraft.SharedConstants;
+import net.minecraft.client.ClientBootstrap;
+import net.minecraft.client.Minecraft;
+import net.minecraft.client.User;
+import net.minecraft.client.main.GameConfig;
+import net.minecraft.server.Bootstrap;
 import org.teavm.jso.JSExport;
 import org.teavm.jso.JSObject;
 
 public final class TridentMain {
     private static JSObject canvas;
-    private static JSObject gl;
     private static boolean ready;
+    private static Minecraft minecraft;
 
     private TridentMain() {
     }
@@ -23,49 +30,49 @@ public final class TridentMain {
         if (Js.isNull(canvas)) {
             canvas = Js.createElement("canvas");
             Js.set(canvas, "id", "trident-canvas");
-            Js.appendChild(documentBody(), canvas);
+            JSObject root = Js.elementById("root");
+            Js.appendChild(Js.isNull(root) ? Js.documentBody() : root, canvas);
         }
         Js.setNumber(canvas, "width", 1280);
         Js.setNumber(canvas, "height", 720);
-        String[] names = { "webgl2", "webgl", "experimental-webgl" };
-        for (String name : names) {
-            gl = Js.call(canvas, "getContext", name);
-            if (gl != null) {
-                Js.log("Acquired context: " + name);
-                break;
-            }
-        }
-        if (Js.isNull(gl)) {
-            Js.error("WebGL2 is unavailable");
-            return;
-        }
-        Js.call(gl, "viewport", 0, 0, 1280, 720);
-        Js.call(gl, "clearColor", 0.08, 0.36, 0.22, 1.0);
-        Js.call(gl, "clear", 16384.0);
         try {
-            GpuBackend backend = PreferredGraphicsApi.DEFAULT.getBackendsToTry()[0];
-            Js.log("Selected backend: " + backend.getName());
-            backend.loadLibrary();
-            backend.createWindow("Minecraft 26.4.1", 1280, 720, 0L);
-            GpuDevice device = backend.createDevice("trident", 1, new GpuDebugOptions(0, true, false, false, false));
-            String diagnostic = WebGl2Diagnostics.drawToTexture(device);
-            Js.log("RenderPearl WebGL2 diagnostic: " + diagnostic);
-            Js.set(glStatus(), "diagnostic", diagnostic);
+            bootClient();
         } catch (Throwable throwable) {
-            Js.error("RenderPearl WebGL2 backend failed: " + throwable);
-            Js.set(glStatus(), "diagnostic", "exception: " + throwable);
+            Js.error("Trident boot failed: " + throwable);
+            setStatus("boot-failed", String.valueOf(throwable));
+            throw throwable;
         }
         ready = true;
         frame(0);
     }
 
-    private static JSObject glStatus() {
-        return Js.call(Js.global(), "getTridentStatus");
+    private static void setStatus(final String key, final String value) {
+        Js.set(Js.call(Js.global(), "getTridentStatus"), key, value);
     }
 
-    private static JSObject documentBody() {
-        JSObject doc = Js.document();
-        return Js.call(doc, "getElementById", "root");
+    private static void bootClient() {
+        setStatus("diagnostic", "bootstrap");
+        SharedConstants.tryDetectVersion();
+        Js.log("version " + SharedConstants.getCurrentVersion().name());
+        Bootstrap.bootStrap();
+        ClientBootstrap.bootstrap();
+        Js.log("client bootstrap complete");
+        setStatus("diagnostic", "constructing-client");
+        User user = new User("Player", UUID.randomUUID(), "0", Optional.empty(), Optional.empty());
+        GameConfig config = new GameConfig(
+            new GameConfig.UserData(user, Proxy.NO_PROXY),
+            new DisplayData(1280, 720, OptionalInt.empty(), OptionalInt.empty(), false),
+            new GameConfig.FolderData(new File("."), new File("resourcepacks"), new File("assets"), null),
+            new GameConfig.GameData(false, "26.4.1", "release", true, true, false, false, null, true),
+            new GameConfig.QuickPlayData(null, GameConfig.QuickPlayVariant.DISABLED));
+        minecraft = new Minecraft(config);
+        Js.log("Minecraft constructed");
+        setStatus("diagnostic", "client-constructed");
+        Thread clientThread = new Thread(minecraft::run, "Client");
+        clientThread.setDaemon(true);
+        clientThread.start();
+        Js.log("client loop started");
+        setStatus("diagnostic", "client-loop");
     }
 
     private static void frame(double timeSeconds) {
@@ -74,12 +81,9 @@ public final class TridentMain {
 
     @JSExport
     public static void tridentFrame(double timeSeconds) {
-        if (!ready || gl == null) {
+        if (!ready) {
             return;
         }
-        double pulse = 0.5 + 0.5 * Math.sin(timeSeconds);
-        Js.call(gl, "clearColor", 0.08, 0.36, 0.22 + 0.08 * pulse, 1.0);
-        Js.call(gl, "clear", 16384.0);
         Js.setNumber(Js.global(), "__tridentFrameTime", timeSeconds);
     }
 }
