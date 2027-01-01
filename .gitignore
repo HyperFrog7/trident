@@ -1,0 +1,7 @@
+.gradle/
+build/
+**/build/
+node_modules/
+bench/tmp/
+*.log
+.DS_Store
