@@ -338,6 +338,19 @@ public final class MemoryUtil {
         return bufferAt(address, capacity);
     }
 
+    public static ByteBuffer memByteBuffer(final IntBuffer buffer) {
+        if (buffer == null) {
+            return null;
+        }
+        ByteBuffer bytes = ByteBuffer.allocate(buffer.remaining() * Integer.BYTES).order(ByteOrder.LITTLE_ENDIAN);
+        int position = buffer.position();
+        for (int i = position; i < buffer.limit(); i++) {
+            bytes.putInt(buffer.get(i));
+        }
+        bytes.flip();
+        return bytes;
+    }
+
     public static ShortBuffer memShortBuffer(final long address, final int capacity) {
         return bufferAt(address, capacity * Short.BYTES).asShortBuffer();
     }

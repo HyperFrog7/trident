@@ -13,7 +13,6 @@ public class SOFTSystemEvents {
         return true;
     }
 
-    public static boolean alcEventCallbackSOFT(final SOFTSystemEventProcI callback, final long userParam) {
-        return true;
+    public static void alcEventCallbackSOFT(final SOFTSystemEventProcI callback, final long userParam) {
     }
 }

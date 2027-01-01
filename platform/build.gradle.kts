@@ -21,3 +21,26 @@ dependencies {
 	api("org.teavm:teavm-jso-apis:0.13.1")
 	compileOnly(files("$teavmForkDir/teavm-core-0.13.1-trident.7.jar"))
 }
+
+val shadowModuleCompiles = mapOf(
+	"java.desktop" to "java.desktop",
+	"java.xml" to "java.xml",
+	"jdk.jfr" to "jdk.jfr"
+).map { (moduleName, sourceDir) ->
+	val taskName = "compileShadow" + sourceDir.split(".").joinToString("") { it.replaceFirstChar(Char::uppercase) }
+	val outputDir = layout.buildDirectory.dir("classes/shadow/$sourceDir")
+	val task = tasks.register<JavaCompile>(taskName) {
+		source = fileTree(layout.projectDirectory.dir("src/shadow/$sourceDir"))
+		classpath = files()
+		options.compilerArgs.addAll(listOf("--patch-module", "$moduleName=" + layout.projectDirectory.dir("src/shadow/$sourceDir").asFile.absolutePath))
+		destinationDirectory.set(outputDir)
+	}
+	outputDir to task
+}
+
+tasks.named<Jar>("jar") {
+	shadowModuleCompiles.forEach { (outputDir, compileTask) ->
+		from(outputDir)
+		dependsOn(compileTask)
+	}
+}

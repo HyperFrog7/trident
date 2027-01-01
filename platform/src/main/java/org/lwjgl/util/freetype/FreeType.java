@@ -52,8 +52,7 @@ public class FreeType {
         return 0;
     }
 
-    public static int FT_Set_Transform(final FT_Face face, final Object matrix, final FT_Vector delta) {
-        return 0;
+    public static void FT_Set_Transform(final FT_Face face, final FT_Matrix matrix, final FT_Vector delta) {
     }
 
     public static long FT_Get_First_Char(final FT_Face face, final IntBuffer agindex) {

@@ -3,11 +3,14 @@ package org.lwjgl.sdl;
 import java.nio.ByteBuffer;
 import java.util.ArrayList;
 import java.util.List;
+import org.lwjgl.system.Struct;
 import org.lwjgl.system.MemoryStack;
 import org.lwjgl.system.MemoryUtil;
 
 /** Browser-side stand-in for SDL message box button data. */
-public class SDL_MessageBoxButtonData {
+import org.lwjgl.system.Struct;
+
+public class SDL_MessageBoxButtonData extends Struct {
     private int flags;
     private int buttonID;
     private ByteBuffer text;
@@ -60,7 +63,11 @@ public class SDL_MessageBoxButtonData {
             }
         }
 
-        public SDL_MessageBoxButtonData get(final int index) {
+        public Struct get(final int index) {
+            return items.get(index);
+        }
+
+        public SDL_MessageBoxButtonData getButton(final int index) {
             return items.get(index);
         }
 

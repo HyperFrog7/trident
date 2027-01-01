@@ -8,7 +8,7 @@ public class FT_Bitmap {
         return 0;
     }
 
-    public long rows() {
+    public int rows() {
         return 0;
     }
 

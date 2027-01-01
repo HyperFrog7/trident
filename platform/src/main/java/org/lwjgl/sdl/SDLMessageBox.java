@@ -21,7 +21,7 @@ public class SDLMessageBox {
         lastTitle = data.title() == null ? "" : org.lwjgl.system.MemoryUtil.memUTF8(data.title());
         lastMessage = data.message() == null ? "" : org.lwjgl.system.MemoryUtil.memUTF8(data.message());
         if (buttonID != null && buttonID.capacity() > 0 && data.buttons() != null && data.buttons().limit() > 0) {
-            buttonID.put(0, data.buttons().get(0).buttonID());
+            buttonID.put(0, ((SDL_MessageBoxButtonData) data.buttons().get(0)).buttonID());
         }
         return true;
     }
