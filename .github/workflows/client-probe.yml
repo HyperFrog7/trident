@@ -32,7 +32,7 @@ jobs:
           MAIN_CLASS: ${{ inputs.main }}
         run: |
           ./gradlew :web:assembleWeb "-PtridentMain=${MAIN_CLASS}" \
-            "-Dorg.gradle.jvmargs=-Xmx6g -XX:MaxMetaspaceSize=1g" \
+            "-Dorg.gradle.jvmargs=-Xmx12g -XX:MaxMetaspaceSize=1g" \
             --no-daemon --console=plain
       - uses: actions/upload-artifact@v4
         with:
