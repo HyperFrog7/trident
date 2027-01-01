@@ -61,6 +61,9 @@ dependencies {
 val tridentOptimization = providers.gradleProperty("tridentOptimization")
 	.map { OptimizationLevel.valueOf(it) }
 	.orElse(OptimizationLevel.AGGRESSIVE)
+val tridentDebug = providers.gradleProperty("tridentDebug")
+	.map { it.toBoolean() }
+	.orElse(false)
 
 teavm {
 	all {
@@ -71,7 +74,7 @@ teavm {
 		obfuscated.set(true)
 		optimization.set(tridentOptimization)
 		strict.set(false)
-		debugInformation.set(false)
+		debugInformation.set(tridentDebug)
 	}
 }
 

@@ -15,6 +15,10 @@ on:
         description: Gradle JVM heap
         required: false
         default: 8g
+      debug:
+        description: Include TeaVM debug information
+        required: false
+        default: 'false'
 
 permissions:
   contents: read
@@ -40,9 +44,11 @@ jobs:
           MAIN_CLASS: ${{ inputs.main }}
           OPTIMIZATION: ${{ inputs.optimization }}
           HEAP: ${{ inputs.heap }}
+          DEBUG: ${{ inputs.debug }}
         run: |
           ./gradlew :web:assembleWeb "-PtridentMain=${MAIN_CLASS}" \
             "-PtridentOptimization=${OPTIMIZATION}" \
+            "-PtridentDebug=${DEBUG}" \
             "-Dorg.gradle.jvmargs=-Xmx${HEAP} -Xss32m -XX:MaxMetaspaceSize=1g" \
             --no-daemon --console=plain --stacktrace
       - uses: actions/upload-artifact@v4
