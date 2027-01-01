@@ -272,6 +272,19 @@ public class STBImage {
                             : sampleComponent(pixels, rowStart, col, channels, 1);
                         r = g = b = gray;
                         a = alpha;
+                    } else if (colorType == 6) {
+                        if (bitDepth == 8) {
+                            int base = rowStart + col * 4;
+                            r = pixels[base] & 0xff;
+                            g = pixels[base + 1] & 0xff;
+                            b = pixels[base + 2] & 0xff;
+                            a = pixels[base + 3] & 0xff;
+                        } else {
+                            r = sampleComponent(pixels, rowStart, col, channels, 0);
+                            g = sampleComponent(pixels, rowStart, col, channels, 1);
+                            b = sampleComponent(pixels, rowStart, col, channels, 2);
+                            a = sampleComponent(pixels, rowStart, col, channels, 3);
+                        }
                     } else {
                         int index = bitDepth == 8 ? (pixels[rowStart + col] & 0xff)
                             : sampleAt(pixels, rowStart, col, bitDepth, channels, colorType);
