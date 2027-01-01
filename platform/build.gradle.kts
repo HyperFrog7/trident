@@ -10,6 +10,7 @@ dependencies {
 	api(project(":official"))
 	implementation("com.mojang:brigadier:1.3.11")
 	implementation("com.mojang:datafixerupper:11.0.22")
+	implementation("com.mojang:authlib:13.0.85")
 	implementation("org.joml:joml:1.10.9")
 	implementation("org.jspecify:jspecify:1.0.1")
 	implementation("org.lwjgl:lwjgl:3.4.3-mojang")
@@ -18,5 +19,5 @@ dependencies {
 	api("org.teavm:teavm-interop:0.13.1")
 	api("org.teavm:teavm-jso:0.13.1")
 	api("org.teavm:teavm-jso-apis:0.13.1")
-	compileOnly(files("$teavmForkDir/teavm-core-0.13.1-trident.3.jar"))
+	compileOnly(files("$teavmForkDir/teavm-core-0.13.1-trident.4.jar"))
 }

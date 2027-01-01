@@ -3,7 +3,7 @@ import org.teavm.gradle.api.OptimizationLevel
 val forkDir = providers.gradleProperty("teavmForkDir")
 	.orElse(rootDir.resolve("third_party/teavm").absolutePath)
 	.get()
-val forkVersion = "0.13.1-trident.3"
+val forkVersion = "0.13.1-trident.4"
 
 buildscript {
 	val forkDir = providers.gradleProperty("teavmForkDir")
@@ -13,8 +13,8 @@ buildscript {
 		mavenCentral()
 	}
 	dependencies {
-		classpath(files("$forkDir/teavm-core-0.13.1-trident.3.jar"))
-		classpath(files("$forkDir/teavm-jso-impl-0.13.1-trident.3.jar"))
+		classpath(files("$forkDir/teavm-core-0.13.1-trident.4.jar"))
+		classpath(files("$forkDir/teavm-jso-impl-0.13.1-trident.4.jar"))
 		classpath("org.teavm:teavm-core:0.13.1")
 		classpath("org.teavm:teavm-jso-impl:0.13.1")
 	}
@@ -28,6 +28,16 @@ plugins {
 configurations.all {
 	exclude(group = "org.lwjgl")
 	exclude(group = "org.teavm", module = "teavm-classlib")
+	exclude(group = "org.apache.logging.log4j")
+	exclude(group = "com.github.oshi", module = "oshi-core-ffm")
+	exclude(group = "net.java.dev.jna")
+	exclude(group = "ca.weblite", module = "java-objc-bridge")
+	exclude(group = "com.microsoft.azure")
+	exclude(group = "com.azure")
+	exclude(group = "com.mojang", module = "text2speech")
+	exclude(group = "com.mojang", module = "logging")
+	exclude(group = "net.sf.jopt-simple")
+	exclude(group = "org.apache.commons", module = "commons-compress")
 }
 
 dependencies {
@@ -48,6 +58,10 @@ dependencies {
 	"teavm"("joda-time:joda-time:2.12.2")
 }
 
+val tridentOptimization = providers.gradleProperty("tridentOptimization")
+	.map { OptimizationLevel.valueOf(it) }
+	.orElse(OptimizationLevel.AGGRESSIVE)
+
 teavm {
 	all {
 		mainClass.set(providers.gradleProperty("tridentMain").orElse("dev.trident.web.TridentMain"))
@@ -55,7 +69,7 @@ teavm {
 	wasmGC {
 		targetFileName.set("trident.wasm")
 		obfuscated.set(true)
-		optimization.set(OptimizationLevel.AGGRESSIVE)
+		optimization.set(tridentOptimization)
 		strict.set(false)
 		debugInformation.set(false)
 	}
