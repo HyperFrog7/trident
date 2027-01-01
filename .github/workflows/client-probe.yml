@@ -10,7 +10,7 @@ on:
       optimization:
         description: TeaVM optimization level
         required: false
-        default: SIMPLE
+        default: BALANCED
       heap:
         description: Gradle JVM heap
         required: false
