@@ -50,9 +50,34 @@ public final class TridentLogger extends LegacyAbstractLogger {
          : MessageFormatter.basicArrayFormat(message, arguments);
       String line = "[" + level.name() + "] " + this.name + ": " + formatted;
       if (level == Level.ERROR || level == Level.WARN) {
-         Js.error(line + (throwable != null ? " " + throwable : ""));
+         Js.error(line + describe(throwable));
       } else {
-         Js.log(line + (throwable != null ? " " + throwable : ""));
+         Js.log(line + describe(throwable));
       }
+   }
+
+   private static String describe(final Throwable throwable) {
+      if (throwable == null) {
+         return "";
+      }
+      StringBuilder out = new StringBuilder();
+      Throwable current = throwable;
+      for (int depth = 0; current != null && depth < 8; depth++) {
+         out.append(depth == 0 ? " " : "\nCaused by: ").append(current);
+         StackTraceElement[] frames = current.getStackTrace();
+         int limit = Math.min(frames.length, 48);
+         for (int i = 0; i < limit; i++) {
+            out.append("\n    at ").append(frames[i]);
+         }
+         if (frames.length > limit) {
+            out.append("\n    ... ").append(frames.length - limit).append(" more");
+         }
+         Throwable next = current.getCause();
+         if (next == current) {
+            break;
+         }
+         current = next;
+      }
+      return out.toString();
    }
 }
