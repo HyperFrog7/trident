@@ -81,7 +81,7 @@ final class GlConst {
     static final int MAX_COMBINED_TEXTURE_IMAGE_UNITS = 35661;
     static final int MAX_UNIFORM_BUFFER_BINDINGS = 35375;
     static final int UNIFORM_BUFFER_OFFSET_ALIGNMENT = 35380;
-    static final int UNIFORM_BLOCK_DATA_SIZE = 35382;
+    static final int UNIFORM_BLOCK_DATA_SIZE = 35392;
     static final int MAX_TEXTURE_SIZE = 3379;
     static final int MAX_VERTEX_ATTRIBS = 34921;
     static final int MAX_DRAW_BUFFERS = 34852;

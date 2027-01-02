@@ -17,7 +17,7 @@ final class GlExt {
     @JSBody(params = { "canvas" }, script = "var attrs = { alpha: false, antialias: false, depth: true, stencil: true, preserveDrawingBuffer: false, powerPreference: 'high-performance' }; return canvas.getContext('webgl2', attrs) || canvas.getContext('webgl2');")
     static native WebGL2RenderingContext createContext(JSObject canvas);
 
-    @JSBody(params = { "gl", "program", "blockIndex" }, script = "var size = gl.getActiveUniformBlockParameter(program, blockIndex, 0x8A36); return typeof size === 'number' ? size : 0;")
+    @JSBody(params = { "gl", "program", "blockIndex" }, script = "var size = gl.getActiveUniformBlockParameter(program, blockIndex, gl.UNIFORM_BLOCK_DATA_SIZE); return typeof size === 'number' ? size : 0;")
     static native int uniformBlockDataSize(WebGL2RenderingContext gl, org.teavm.jso.webgl.WebGLProgram program, int blockIndex);
 
     @JSBody(params = { "canvas" }, script = "return canvas.getContext('webgl2');")

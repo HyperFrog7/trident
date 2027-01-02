@@ -49,8 +49,9 @@ WebGL2 drivers. Full per-commit local measurements live in
 
 - Uniform buffers receive 16 bytes of tail slack for std140 trailing rounding.
   Bindings stretch to the shader block size reported by
-  `getActiveUniformBlockParameter` (`UNIFORM_BLOCK_DATA_SIZE`, `0x8A36`) when the
-  Java slice is smaller than the block (`8320ffb3`).
+  `getActiveUniformBlockParameter` (`gl.UNIFORM_BLOCK_DATA_SIZE`, `0x8A40`) when
+  the Java slice is smaller than the block (`8320ffb3`, enum correction in the
+  follow-up commit).
 - Stale GL errors are drained before texture upload and copy operations, so a
   failed check reports the operation that ran rather than an older error
   (`8320ffb3`).
