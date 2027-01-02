@@ -6,7 +6,7 @@ on:
       main:
         description: TeaVM main class
         required: false
-        default: dev.trident.web.ClientProbe
+        default: dev.trident.web.TridentMain
       optimization:
         description: TeaVM optimization level
         required: false
@@ -14,7 +14,7 @@ on:
       heap:
         description: Gradle JVM heap
         required: false
-        default: 8g
+        default: 12g
       debug:
         description: Include TeaVM debug information
         required: false
@@ -27,14 +27,10 @@ on:
         description: Use compact wasm-gc module generation
         required: false
         default: 'true'
-      wasmopt:
-        description: Run binaryen wasm-opt -Oz over the generated module
-        required: false
-        default: 'false'
       fastopt:
         description: Allow the TeaVM optimizer with fast dependency analysis
         required: false
-        default: 'false'
+        default: 'true'
 
 permissions:
   contents: read
@@ -75,8 +71,7 @@ jobs:
           key: baseline-${{ runner.os }}-${{ hashFiles('official/build.gradle.kts', 'official/patches/java/**', 'platform/build.gradle.kts', 'platform/src/**', 'third_party/teavm/manifest.json') }}
           restore-keys: |
             baseline-${{ runner.os }}-
-      - run: npm ci
-      - run: npm run fetch:teavm
+      - run: node scripts/fetch-teavm-fork.mjs
       - name: Build wasm client
         env:
           MAIN_CLASS: ${{ inputs.main }}
@@ -95,20 +90,6 @@ jobs:
             "-PtridentFastOptimize=${FASTOPT}" \
             "-Dorg.gradle.jvmargs=-Xmx${HEAP} -Xss32m -XX:MaxMetaspaceSize=1g" \
             --no-daemon --console=plain --stacktrace
-      - name: Optimize wasm with binaryen
-        if: inputs.wasmopt == 'true'
-        run: |
-          mkdir -p /tmp/binaryen
-          curl -fsSL \
-            https://github.com/WebAssembly/binaryen/releases/download/version_130/binaryen-version_130-x86_64-linux.tar.gz \
-            | tar -xz -C /tmp/binaryen
-          WASMOPT=$(find /tmp/binaryen -path '*/bin/wasm-opt' -type f | head -1)
-          "$WASMOPT" --version
-          "$WASMOPT" --all-features -Oz --no-validation \
-            web/build/web/wasm-gc/trident.wasm \
-            -o /tmp/trident-opt.wasm
-          ls -l web/build/web/wasm-gc/trident.wasm /tmp/trident-opt.wasm
-          mv /tmp/trident-opt.wasm web/build/web/wasm-gc/trident.wasm
       - uses: actions/upload-artifact@v4
         with:
           name: trident-client-web

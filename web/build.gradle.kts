@@ -17,7 +17,7 @@ if (tridentCompact.get()) {
 }
 val tridentFastOptimize = providers.gradleProperty("tridentFastOptimize")
 	.map { it.toBoolean() }
-	.orElse(false)
+	.orElse(true)
 if (tridentFastOptimize.get()) {
 	System.setProperty("teavm.fastOptimize", "true")
 } else {
@@ -80,7 +80,7 @@ dependencies {
 
 val tridentOptimization = providers.gradleProperty("tridentOptimization")
 	.map { OptimizationLevel.valueOf(it) }
-	.orElse(OptimizationLevel.AGGRESSIVE)
+	.orElse(OptimizationLevel.BALANCED)
 val tridentDebug = providers.gradleProperty("tridentDebug")
 	.map { it.toBoolean() }
 	.orElse(false)
@@ -88,6 +88,9 @@ val tridentDebug = providers.gradleProperty("tridentDebug")
 teavm {
 	all {
 		mainClass.set(providers.gradleProperty("tridentMain").orElse("dev.trident.web.TridentMain"))
+		fastGlobalAnalysis.set(
+			providers.gradleProperty("teavm.fastGlobalAnalysis").map { it.toBoolean() }.orElse(true)
+		)
 	}
 	wasmGC {
 		targetFileName.set("trident.wasm")
