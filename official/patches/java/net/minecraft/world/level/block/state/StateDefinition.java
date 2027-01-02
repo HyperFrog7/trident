@@ -24,6 +24,7 @@ import org.jspecify.annotations.Nullable;
 
 public class StateDefinition<O, S extends StateHolder<O, S>> {
    private static final Pattern NAME_PATTERN = Pattern.compile("^[a-z0-9_]+$");
+   private static final java.util.Set<Property<?>> VALIDATED_PROPERTIES = java.util.Collections.newSetFromMap(new java.util.IdentityHashMap<>());
    private static final Comparable<?>[] EMPTY_VALUES = new Comparable[0];
    private static final Property<?>[] EMPTY_KEYS = new Property[0];
    private static final StateHolder<?, ?>[][] EMPTY_NEIGHBORS = new StateHolder[0][];
@@ -103,26 +104,68 @@ public class StateDefinition<O, S extends StateHolder<O, S>> {
       final O owner, final StateDefinition.Factory<O, S> factory, final Map<String, Property<?>> propertiesByName
    ) {
       Property<?>[] propertyKeys = propertiesByName.values().toArray(EMPTY_KEYS);
-      List<List<? extends Comparable<?>>> allPropertyValues = new ArrayList<>(propertyKeys.length);
+      int propertyCount = propertyKeys.length;
+      List<List<? extends Comparable<?>>> allPropertyValues = new ArrayList<>(propertyCount);
+      int[] sizes = new int[propertyCount];
+      int[] strides = new int[propertyCount];
+      int total = 1;
 
-      for (Property<?> property : propertyKeys) {
-         allPropertyValues.add((List<? extends Comparable<?>>)property.getPossibleValues());
+      for (int i = 0; i < propertyCount; i++) {
+         List<? extends Comparable<?>> values = (List<? extends Comparable<?>>)propertyKeys[i].getPossibleValues();
+         allPropertyValues.add(values);
+         sizes[i] = values.size();
+         total *= sizes[i];
       }
 
-      List<List<Comparable<?>>> stateValues = Lists.cartesianProduct(allPropertyValues);
-      Map<List<Comparable<?>>, S> statesByValues = new HashMap<>();
-      com.google.common.collect.ImmutableList.Builder<S> states = ImmutableList.builderWithExpectedSize(stateValues.size());
-
-      for (List<Comparable<?>> values : stateValues) {
-         List<Comparable<?>> valuesCopy = List.copyOf(values);
-         S blockState = (S)factory.create(owner, propertyKeys, valuesCopy.toArray(EMPTY_VALUES));
-         statesByValues.put(valuesCopy, blockState);
-         states.add(blockState);
+      strides[propertyCount - 1] = 1;
+      for (int i = propertyCount - 2; i >= 0; i--) {
+         strides[i] = strides[i + 1] * sizes[i + 1];
       }
 
-      StateDefinition.StateCollection<S> stateCollection = new StateDefinition.StateCollection<>(statesByValues, new HashMap<>());
-      statesByValues.forEach((valuesx, state) -> state.initializeNeighbors(stateCollection.fillNeighborsForState(propertyKeys, valuesx)));
-      return states.build();
+      ImmutableList.Builder<S> states = ImmutableList.builderWithExpectedSize(total);
+      Comparable<?>[] stateValues = new Comparable<?>[propertyCount];
+
+      for (int index = 0; index < total; index++) {
+         int remaining = index;
+         for (int i = 0; i < propertyCount; i++) {
+            int stride = strides[i];
+            int valueIndex = remaining / stride;
+            remaining -= valueIndex * stride;
+            stateValues[i] = allPropertyValues.get(i).get(valueIndex);
+         }
+         states.add((S)factory.create(owner, propertyKeys, stateValues.clone()));
+      }
+
+      List<S> stateList = states.build();
+      S[][][] pivotCache = (S[][][])(new StateHolder[propertyCount][][]);
+
+      for (int i = 0; i < propertyCount; i++) {
+         pivotCache[i] = (S[][])(new StateHolder[total / sizes[i]][]); 
+      }
+
+      for (int index = 0; index < total; index++) {
+         S[][] neighbors = (S[][])(new StateHolder[propertyCount][]);
+
+         for (int i = 0; i < propertyCount; i++) {
+            int stride = strides[i];
+            int size = sizes[i];
+            int valueIndex = (index / stride) % size;
+            int restIndex = (index / (stride * size)) * stride + (index % stride);
+            S[] pivotStates = pivotCache[i][restIndex];
+            if (pivotStates == null) {
+               int base = index - valueIndex * stride;
+               pivotStates = (S[])(new StateHolder[size]);
+               for (int j = 0; j < size; j++) {
+                  pivotStates[j] = stateList.get(base + j * stride);
+               }
+               pivotCache[i][restIndex] = pivotStates;
+            }
+            neighbors[i] = pivotStates;
+         }
+         stateList.get(index).initializeNeighbors(neighbors);
+      }
+
+      return (ImmutableList<S>)stateList;
    }
 
    private static <S extends StateHolder<?, ?>> S[][] emptyNeighbors() {
@@ -192,22 +235,40 @@ public class StateDefinition<O, S extends StateHolder<O, S>> {
          return this;
       }
 
+      private static boolean isValidName(final String value) {
+         int length = value.length();
+         if (length == 0) {
+            return false;
+         }
+         for (int i = 0; i < length; i++) {
+            char c = value.charAt(i);
+            if ((c < 'a' || c > 'z') && (c < '0' || c > '9') && c != '_') {
+               return false;
+            }
+         }
+         return true;
+      }
+
       private <T extends Comparable<T>> void validateProperty(final Property<T> property) {
          String name = property.getName();
-         if (!StateDefinition.NAME_PATTERN.matcher(name).matches()) {
-            throw new IllegalArgumentException(this.owner + " has invalidly named property: " + name);
-         }
-
-         Collection<T> values = property.getPossibleValues();
-         if (values.size() <= 1) {
-            throw new IllegalArgumentException(this.owner + " attempted use property " + name + " with <= 1 possible values");
-         }
-
-         for (T comparable : values) {
-            String valueName = property.getName(comparable);
-            if (!StateDefinition.NAME_PATTERN.matcher(valueName).matches()) {
-               throw new IllegalArgumentException(this.owner + " has property: " + name + " with invalidly named value: " + valueName);
+         if (!VALIDATED_PROPERTIES.contains(property)) {
+            if (!isValidName(name)) {
+               throw new IllegalArgumentException(this.owner + " has invalidly named property: " + name);
             }
+
+            Collection<T> values = property.getPossibleValues();
+            if (values.size() <= 1) {
+               throw new IllegalArgumentException(this.owner + " attempted use property " + name + " with <= 1 possible values");
+            }
+
+            for (T comparable : values) {
+               String valueName = property.getName(comparable);
+               if (!isValidName(valueName)) {
+                  throw new IllegalArgumentException(this.owner + " has property: " + name + " with invalidly named value: " + valueName);
+               }
+            }
+
+            VALIDATED_PROPERTIES.add(property);
          }
 
          if (this.properties.containsKey(name)) {
