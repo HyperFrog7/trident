@@ -31,9 +31,16 @@ public class STBImage {
             fail("invalid arguments");
             return null;
         }
-        byte[] bytes = new byte[buffer.remaining()];
-        ByteBuffer source = buffer.duplicate();
-        source.get(bytes);
+        byte[] bytes;
+        if (buffer.hasArray()
+                && buffer.arrayOffset() + buffer.position() == 0
+                && buffer.remaining() == buffer.array().length) {
+            bytes = buffer.array();
+        } else {
+            bytes = new byte[buffer.remaining()];
+            ByteBuffer source = buffer.duplicate();
+            source.get(bytes);
+        }
         try {
             if (isRawPanorama(bytes)) {
                 return decodeRawPanorama(bytes, x, y, channelsInFile, desiredChannels);
@@ -387,11 +394,7 @@ public class STBImage {
                 hasPrevious = true;
             }
         }
-        ByteBuffer result = MemoryUtil.memAlloc(total);
-        result.put(output, 0, total);
-        result.position(0);
-        result.limit(total);
-        return result;
+        return ByteBuffer.wrap(output);
     }
 
     private static void unfilterRow(final byte[] raw, final int src, final int filter, final int stride,
@@ -577,10 +580,6 @@ public class STBImage {
             }
         }
         if (desiredChannels == 4) {
-            ByteBuffer output = MemoryUtil.memAlloc(pixels * 4);
-            output.put(rgba, 0, pixels * 4);
-            output.position(0);
-            output.limit(pixels * 4);
             if (x != null && x.capacity() > 0) {
                 x.put(0, width);
             }
@@ -590,7 +589,7 @@ public class STBImage {
             if (channelsInFile != null && channelsInFile.capacity() > 0) {
                 channelsInFile.put(0, 3);
             }
-            return output;
+            return ByteBuffer.wrap(rgba);
         }
         byte[] converted = new byte[pixels * desiredChannels];
         for (int i = 0, si = 0, di = 0; i < pixels; i++, si += 4) {
@@ -608,10 +607,6 @@ public class STBImage {
                 converted[di++] = (byte) b;
             }
         }
-        ByteBuffer output = MemoryUtil.memAlloc(converted.length);
-        output.put(converted, 0, converted.length);
-        output.position(0);
-        output.limit(converted.length);
         if (x != null && x.capacity() > 0) {
             x.put(0, width);
         }
@@ -621,7 +616,7 @@ public class STBImage {
         if (channelsInFile != null && channelsInFile.capacity() > 0) {
             channelsInFile.put(0, 3);
         }
-        return output;
+        return ByteBuffer.wrap(converted);
     }
 
     private static int dataAt(final byte[] b, final int i) {

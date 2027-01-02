@@ -99,6 +99,13 @@ public final class NativeImage implements AutoCloseable {
    }
 
    public static NativeImage read(final InputStream inputStream) throws IOException {
+      if (inputStream instanceof java.io.ByteArrayInputStream byteStream) {
+         try {
+            return read(ByteBuffer.wrap(byteStream.readAllBytes()));
+         } finally {
+            IOUtils.closeQuietly(inputStream);
+         }
+      }
       ByteBuffer file = null;
 
       try {

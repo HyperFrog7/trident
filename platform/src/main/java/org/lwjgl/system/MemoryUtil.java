@@ -10,6 +10,7 @@ import java.nio.IntBuffer;
 import java.nio.LongBuffer;
 import java.nio.ShortBuffer;
 import java.nio.charset.StandardCharsets;
+import java.util.Arrays;
 import java.util.IdentityHashMap;
 import java.util.Map;
 import java.util.TreeMap;
@@ -181,7 +182,10 @@ public final class MemoryUtil {
     }
 
     public static void nmemFree(final long address) {
-        BLOCKS.remove(address);
+        ByteBuffer removed = BLOCKS.remove(address);
+        if (removed != null) {
+            ADDRESSES.remove(removed);
+        }
         invalidateBlockCache();
     }
 
@@ -217,12 +221,17 @@ public final class MemoryUtil {
         long base = BLOCKS.floorKey(address);
         long offset = address - base;
         ByteBuffer replacement = ByteBuffer.allocate((int) Math.max(1L, size)).order(ByteOrder.LITTLE_ENDIAN);
-        int copyLength = (int) Math.min(old.capacity(), replacement.capacity());
-        for (int i = 0; i < copyLength; i++) {
-            replacement.put(i, old.get(i));
+        int copyLength = Math.min(old.capacity(), replacement.capacity());
+        if (old.hasArray() && replacement.hasArray()) {
+            System.arraycopy(old.array(), old.arrayOffset(), replacement.array(), replacement.arrayOffset(), copyLength);
+        } else {
+            for (int i = 0; i < copyLength; i++) {
+                replacement.put(i, old.get(i));
+            }
         }
         long newAddress = register(replacement);
         BLOCKS.remove(base);
+        ADDRESSES.remove(old);
         invalidateBlockCache();
         return newAddress + offset;
     }
@@ -232,10 +241,13 @@ public final class MemoryUtil {
                 .order(buffer != null ? buffer.order() : ByteOrder.LITTLE_ENDIAN);
         if (buffer != null) {
             int limit = Math.min(buffer.capacity(), replacement.capacity());
-            ByteBuffer duplicate = buffer.duplicate();
-            duplicate.clear();
-            for (int i = 0; i < limit; i++) {
-                replacement.put(i, duplicate.get(i));
+            if (buffer.hasArray() && replacement.hasArray()) {
+                System.arraycopy(buffer.array(), buffer.arrayOffset(),
+                        replacement.array(), replacement.arrayOffset(), limit);
+            } else {
+                for (int i = 0; i < limit; i++) {
+                    replacement.put(i, buffer.get(i));
+                }
             }
             replacement.position(Math.min(buffer.position(), replacement.capacity()));
             memFree(buffer);
@@ -542,22 +554,46 @@ public final class MemoryUtil {
             return;
         }
         int offset = offsetIn(address);
-        for (long i = 0; i < length && offset + i < buffer.capacity(); i++) {
-            buffer.put(offset + (int) i, (byte) value);
+        int count = (int) Math.min(Math.max(0L, length), Math.max(0, buffer.capacity() - offset));
+        if (count <= 0) {
+            return;
+        }
+        if (buffer.hasArray()) {
+            Arrays.fill(buffer.array(), buffer.arrayOffset() + offset, buffer.arrayOffset() + offset + count, (byte) value);
+        } else {
+            for (int i = 0; i < count; i++) {
+                buffer.put(offset + i, (byte) value);
+            }
         }
     }
 
     public static void memSet(final ByteBuffer target, final int value) {
         int position = target.position();
-        for (int i = 0; i < target.remaining(); i++) {
-            target.put(position + i, (byte) value);
+        int count = target.remaining();
+        if (count <= 0) {
+            return;
+        }
+        if (target.hasArray()) {
+            Arrays.fill(target.array(), target.arrayOffset() + position, target.arrayOffset() + position + count, (byte) value);
+        } else {
+            for (int i = 0; i < count; i++) {
+                target.put(position + i, (byte) value);
+            }
         }
     }
 
     public static void memCopy(final ByteBuffer source, final ByteBuffer destination) {
         int length = Math.min(source.remaining(), destination.remaining());
+        if (length <= 0) {
+            return;
+        }
         int sourcePosition = source.position();
         int destinationPosition = destination.position();
+        if (source.hasArray() && destination.hasArray()) {
+            System.arraycopy(source.array(), source.arrayOffset() + sourcePosition,
+                    destination.array(), destination.arrayOffset() + destinationPosition, length);
+            return;
+        }
         for (int i = 0; i < length; i++) {
             destination.put(destinationPosition + i, source.get(sourcePosition + i));
         }
@@ -565,19 +601,27 @@ public final class MemoryUtil {
 
     public static void memCopy(long sourceAddress, long destinationAddress, final long bytes) {
         ByteBuffer source = blockAt(sourceAddress);
-        ByteBuffer destination = blockAt(destinationAddress);
-        if (source == null || destination == null) {
+        if (source == null) {
             throw new IllegalStateException("memCopy on unknown address");
         }
         int sourceOffset = offsetIn(sourceAddress);
+        ByteBuffer destination = blockAt(destinationAddress);
+        if (destination == null) {
+            throw new IllegalStateException("memCopy on unknown address");
+        }
         int destinationOffset = offsetIn(destinationAddress);
-        for (long i = 0; i < bytes; i++) {
-            int si = sourceOffset + (int) i;
-            int di = destinationOffset + (int) i;
-            if (si >= source.capacity() || di >= destination.capacity()) {
-                break;
-            }
-            destination.put(di, source.get(si));
+        int count = (int) Math.min(Math.max(0L, bytes),
+                Math.min(Math.max(0, source.capacity() - sourceOffset), Math.max(0, destination.capacity() - destinationOffset)));
+        if (count <= 0) {
+            return;
+        }
+        if (source.hasArray() && destination.hasArray()) {
+            System.arraycopy(source.array(), source.arrayOffset() + sourceOffset,
+                    destination.array(), destination.arrayOffset() + destinationOffset, count);
+            return;
+        }
+        for (int i = 0; i < count; i++) {
+            destination.put(destinationOffset + i, source.get(sourceOffset + i));
         }
     }
 
