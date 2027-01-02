@@ -3,6 +3,7 @@ package dev.trident.webgl2;
 import com.mojang.renderpearl.api.buffers.GpuBuffer;
 import com.mojang.renderpearl.api.buffers.GpuBufferSlice;
 import java.nio.ByteBuffer;
+import java.nio.ByteOrder;
 import java.util.function.Supplier;
 import org.jspecify.annotations.Nullable;
 import org.teavm.jso.typedarrays.Uint8Array;
@@ -83,7 +84,8 @@ final class WebGlBuffer implements GpuBuffer {
         if (offset < 0 || length < 0 || offset + length > size) {
             throw new IllegalArgumentException("Mapping range " + offset + "+" + length + " exceeds buffer size " + size);
         }
-        ByteBuffer data = ByteBuffer.allocate((int) length);
+        // Minecraft writes std140 data through typed puts, which expect native (little-endian) order.
+        ByteBuffer data = ByteBuffer.allocate((int) length).order(ByteOrder.LITTLE_ENDIAN);
         device.gl.bindBuffer(target, handle);
         if (read) {
             Uint8Array readBack = Uint8Array.create((int) length);

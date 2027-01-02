@@ -4,6 +4,7 @@ import com.mojang.renderpearl.api.buffers.GpuBuffer;
 import com.mojang.renderpearl.api.buffers.GpuBufferSlice;
 import com.mojang.renderpearl.api.buffers.TransientMemory;
 import java.nio.ByteBuffer;
+import java.nio.ByteOrder;
 import java.util.ArrayList;
 import java.util.List;
 import org.teavm.jso.typedarrays.Uint8Array;
@@ -71,7 +72,7 @@ final class WebGlTransientMemory implements TransientMemory {
 
     @Override
     public ByteBuffer allocateCpu(final long size, final long alignment, final long minimumAllocation, final long elementSize) {
-        return ByteBuffer.allocate(capacity(size, alignment, minimumAllocation, elementSize));
+        return ByteBuffer.allocate(capacity(size, alignment, minimumAllocation, elementSize)).order(ByteOrder.LITTLE_ENDIAN);
     }
 
     @Override
@@ -79,7 +80,7 @@ final class WebGlTransientMemory implements TransientMemory {
         final long minimumAllocation, final long elementSize) {
         int capacity = capacity(size, alignment, minimumAllocation, elementSize);
         WebGlBuffer buffer = track((WebGlBuffer) device.createBuffer(null, usage, capacity));
-        ByteBuffer cpu = ByteBuffer.allocate(capacity);
+        ByteBuffer cpu = ByteBuffer.allocate(capacity).order(ByteOrder.LITTLE_ENDIAN);
         GpuBufferSlice slice = new GpuBufferSlice(buffer, 0, capacity);
         boolean[] released = { false };
         return new GpuBufferSlice.MappedView(slice, cpu, () -> {
