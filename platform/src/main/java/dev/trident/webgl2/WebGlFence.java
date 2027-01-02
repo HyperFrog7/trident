@@ -38,6 +38,12 @@ final class WebGlFence implements GpuFence {
             completed = signalled(GlExt.clientWaitSync(device.gl, sync, 0, 0L));
             return completed;
         }
+        if (timeoutNS < 0L) {
+            // Buffers are updated with bufferSubData, so WebGL orders the
+            // previous frame's draws against the next upload without a wait.
+            completed = true;
+            return true;
+        }
         int maxWait = device.maxClientWaitTimeoutNanos;
         if (maxWait > 0) {
             long deadline = timeoutNS < 0L ? Long.MAX_VALUE : System.nanoTime() + timeoutNS;
