@@ -17,6 +17,7 @@ final class WebGlBuffer implements GpuBuffer {
     final WebGLBuffer handle;
     private final int usage;
     private final long size;
+    final long allocatedSize;
     private final String label;
     final int target;
     int serial;
@@ -25,10 +26,11 @@ final class WebGlBuffer implements GpuBuffer {
     private final List<WebGlTexelBuffer> texelViews = new ArrayList<>();
 
     WebGlBuffer(final WebGlDevice device, final @Nullable Supplier<String> label, final int usage, final long size,
-        final WebGLBuffer handle) {
+        final long allocatedSize, final WebGLBuffer handle) {
         this.device = device;
         this.usage = usage;
         this.size = size;
+        this.allocatedSize = allocatedSize;
         this.label = label != null ? label.get() : "buffer";
         this.handle = handle;
         this.target = (usage & GpuBuffer.USAGE_INDEX) != 0 && (usage & GpuBuffer.USAGE_VERTEX) == 0

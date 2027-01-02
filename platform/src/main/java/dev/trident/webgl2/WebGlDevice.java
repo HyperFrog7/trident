@@ -221,11 +221,26 @@ final class WebGlDevice implements GpuDevice {
         return createTextureView(texture, 0, texture.getMipLevels());
     }
 
+    // std140 rounds a block's trailing vec3/struct tail up to 16 bytes, while the
+    // Java size calculators keep the raw member sum. ANGLE rejects a UBO binding
+    // whose range is smaller than the shader block, so every uniform buffer gets
+    // 16 bytes of tail slack and bindings stretch to the declared block size.
+    private static final int UNIFORM_BUFFER_SLACK = 16;
+
+    private static int allocationSize(final int usage, final long size) {
+        long allocated = size + ((usage & GpuBuffer.USAGE_UNIFORM) != 0 ? UNIFORM_BUFFER_SLACK : 0);
+        if (allocated > Integer.MAX_VALUE) {
+            throw new IllegalArgumentException("Buffer size too large: " + size);
+        }
+        return (int) allocated;
+    }
+
     @Override
     public GpuBuffer createBuffer(final @Nullable Supplier<String> label, final int usage, final long size) {
         if (size <= 0 || size > Integer.MAX_VALUE) {
             throw new IllegalArgumentException("Buffer size must be between 1 and " + Integer.MAX_VALUE + ", was " + size);
         }
+        int allocated = allocationSize(usage, size);
         WebGLBuffer handle = gl.createBuffer();
         int hint = bufferUsageHint(usage);
         int target = (usage & GpuBuffer.USAGE_INDEX) != 0 && (usage & GpuBuffer.USAGE_VERTEX) == 0
@@ -233,13 +248,13 @@ final class WebGlDevice implements GpuDevice {
             : GlConst.ARRAY_BUFFER;
         gl.bindBuffer(target, handle);
         drainErrors();
-        gl.bufferData(target, (int) size, hint);
+        gl.bufferData(target, allocated, hint);
         int error = gl.getError();
         if (error != 0) {
             gl.deleteBuffer(handle);
             throw new IllegalStateException("Could not allocate buffer of " + size + " bytes (GL error " + error + ")");
         }
-        WebGlBuffer buffer = new WebGlBuffer(this, label, usage, size, handle);
+        WebGlBuffer buffer = new WebGlBuffer(this, label, usage, size, allocated, handle);
         buffer.serial = allocateBufferId();
         return buffer;
     }
@@ -250,6 +265,7 @@ final class WebGlDevice implements GpuDevice {
         if (size <= 0) {
             throw new IllegalArgumentException("Buffer source must not be empty");
         }
+        int allocated = allocationSize(usage, size);
         WebGLBuffer handle = gl.createBuffer();
         int hint = bufferUsageHint(usage);
         int target = (usage & GpuBuffer.USAGE_INDEX) != 0 && (usage & GpuBuffer.USAGE_VERTEX) == 0
@@ -257,13 +273,18 @@ final class WebGlDevice implements GpuDevice {
             : GlConst.ARRAY_BUFFER;
         gl.bindBuffer(target, handle);
         drainErrors();
-        gl.bufferData(target, GlBuffers.view(data), hint);
+        if (allocated == size) {
+            gl.bufferData(target, GlBuffers.view(data), hint);
+        } else {
+            gl.bufferData(target, allocated, hint);
+            gl.bufferSubData(target, 0, GlBuffers.view(data));
+        }
         int error = gl.getError();
         if (error != 0) {
             gl.deleteBuffer(handle);
             throw new IllegalStateException("Could not upload buffer of " + size + " bytes (GL error " + error + ")");
         }
-        WebGlBuffer buffer = new WebGlBuffer(this, label, usage, size, handle);
+        WebGlBuffer buffer = new WebGlBuffer(this, label, usage, size, allocated, handle);
         buffer.serial = allocateBufferId();
         return buffer;
     }

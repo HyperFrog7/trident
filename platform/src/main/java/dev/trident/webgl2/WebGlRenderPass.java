@@ -543,8 +543,8 @@ final class WebGlRenderPass implements RenderPass {
         if (p.pushConstantBinding >= 0 && pushConstants != null) {
             WebGlBuffer buffer = (WebGlBuffer) pushConstants.buffer();
             buffer.checkUsable();
-            device.gl.bindBufferRange(GlConst.UNIFORM_BUFFER, p.pushConstantBinding, buffer.handle,
-                (int) pushConstants.offset(), (int) pushConstants.length());
+            bindUboRange(p, p.pushConstantBinding, buffer, pushConstants.offset(), pushConstants.length(),
+                p.pushConstantBlockSize);
         }
         for (WebGlPipeline.UniformBinding binding : p.uniformBindings.values()) {
             Object value = uniforms.get(binding.name);
@@ -565,8 +565,17 @@ final class WebGlRenderPass implements RenderPass {
         }
         WebGlBuffer buffer = (WebGlBuffer) slice.buffer();
         buffer.checkUsable();
-        device.gl.bindBufferRange(GlConst.UNIFORM_BUFFER, binding.binding, buffer.handle, (int) slice.offset(),
-            (int) slice.length());
+        bindUboRange(pipeline, binding.binding, buffer, slice.offset(), slice.length(), binding.blockDataSize);
+    }
+
+    private void bindUboRange(final WebGlPipeline p, final int binding, final WebGlBuffer buffer, final long offset,
+        final long length, final int requiredSize) {
+        long bindSize = Math.max(length, requiredSize);
+        if (offset < 0 || bindSize > Integer.MAX_VALUE || offset + bindSize > buffer.allocatedSize) {
+            throw new IllegalStateException("Uniform buffer '" + buffer.label() + "' range " + offset + "+" + bindSize
+                + " exceeds allocated size " + buffer.allocatedSize + " for pipeline " + p.name);
+        }
+        device.gl.bindBufferRange(GlConst.UNIFORM_BUFFER, binding, buffer.handle, (int) offset, (int) bindSize);
     }
 
     private void bindTexture(final WebGlPipeline.UniformBinding binding, final Object value) {

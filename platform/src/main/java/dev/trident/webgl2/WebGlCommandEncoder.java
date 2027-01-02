@@ -221,6 +221,7 @@ final class WebGlCommandEncoder implements CommandEncoder {
         if ((long) width * height * texture.getFormat().blockSize() > source.remaining()) {
             throw new IllegalArgumentException("Texture upload would overrun source buffer");
         }
+        device.drainErrors();
         int target = texture.cubemap ? GlConst.CUBEMAP_TARGETS[depthOrLayer % 6] : GlConst.TEXTURE_2D;
         device.gl.bindTexture(texture.cubemap ? GlConst.TEXTURE_CUBE_MAP : GlConst.TEXTURE_2D, texture.handle);
         device.gl.pixelStorei(GlConst.UNPACK_ALIGNMENT, Math.max(1, texture.getFormat().byteAlignment()));
@@ -244,6 +245,7 @@ final class WebGlCommandEncoder implements CommandEncoder {
         WebGlTexture texture = (WebGlTexture) destination;
         WebGlBuffer buffer = (WebGlBuffer) source.buffer();
         buffer.checkUsable();
+        device.drainErrors();
         GlConst.FormatInfo info = GlConst.formatInfo(texture.getFormat());
         int target = texture.cubemap ? GlConst.CUBEMAP_TARGETS[arrayLayer % 6] : GlConst.TEXTURE_2D;
         device.gl.bindTexture(texture.cubemap ? GlConst.TEXTURE_CUBE_MAP : GlConst.TEXTURE_2D, texture.handle);
@@ -303,6 +305,7 @@ final class WebGlCommandEncoder implements CommandEncoder {
     public void copyTextureToTexture(final GpuTexture source, final GpuTexture destination, final int mipLevel,
         final int destX, final int destY, final int sourceX, final int sourceY, final int width, final int height) {
         ensureNoRenderPass();
+        device.drainErrors();
         WebGlTexture src = (WebGlTexture) source;
         WebGlTexture dst = (WebGlTexture) destination;
         WebGLFramebuffer readFbo = device.rawTextureFramebuffer(src, mipLevel, src.getFormat().hasColorAspect(),

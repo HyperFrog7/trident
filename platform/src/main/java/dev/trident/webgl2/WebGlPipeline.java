@@ -34,15 +34,17 @@ final class WebGlPipeline implements CompiledRenderPipeline {
         final UniformKind kind;
         final int binding;
         final int blockIndex;
+        final int blockDataSize;
         final int unit;
         final @Nullable GpuFormat format;
 
         UniformBinding(final String name, final UniformKind kind, final int binding, final int blockIndex,
-            final int unit, final @Nullable GpuFormat format) {
+            final int blockDataSize, final int unit, final @Nullable GpuFormat format) {
             this.name = name;
             this.kind = kind;
             this.binding = binding;
             this.blockIndex = blockIndex;
+            this.blockDataSize = blockDataSize;
             this.unit = unit;
             this.format = format;
         }
@@ -93,6 +95,7 @@ final class WebGlPipeline implements CompiledRenderPipeline {
     final int pushConstantSize;
     final RenderPassLayout.Subpass subpass;
     int pushConstantBinding = -1;
+    int pushConstantBlockSize = 0;
     private boolean closed;
 
     private WebGlPipeline(final WebGlDevice device, final CompiledRenderPipeline.CreateInfo info, final WebGLProgram program,
@@ -223,14 +226,16 @@ final class WebGlPipeline implements CompiledRenderPipeline {
                     case UNIFORM_BUFFER -> {
                         int blockIndex = device.gl.getUniformBlockIndex(program, uniform.name());
                         if (blockIndex == -1 || blockIndex == 0xFFFFFFFF) {
-                            binding = new UniformBinding(uniform.name(), UniformKind.UBO, index, -1, -1, uniform.gpuFormat());
+                            binding = new UniformBinding(uniform.name(), UniformKind.UBO, index, -1, 0, -1, uniform.gpuFormat());
                         } else {
                             if (index >= device.maxUniformBufferBindings) {
                                 throw new ShaderCompileException("Uniform buffer binding " + index + " exceeds device limit "
                                     + device.maxUniformBufferBindings);
                             }
                             device.gl.uniformBlockBinding(program, blockIndex, index);
-                            binding = new UniformBinding(uniform.name(), UniformKind.UBO, index, blockIndex, -1, uniform.gpuFormat());
+                            int blockDataSize = GlExt.uniformBlockDataSize(device.gl, program, blockIndex);
+                            binding = new UniformBinding(uniform.name(), UniformKind.UBO, index, blockIndex, blockDataSize, -1,
+                                uniform.gpuFormat());
                         }
                     }
                     case COMBINED_IMAGE_SAMPLER, INPUT_ATTACHMENT, TEXEL_BUFFER -> {
@@ -239,7 +244,7 @@ final class WebGlPipeline implements CompiledRenderPipeline {
                             binding = new UniformBinding(uniform.name(),
                                 uniform.type() == UniformType.INPUT_ATTACHMENT ? UniformKind.INPUT_ATTACHMENT
                                     : uniform.type() == UniformType.TEXEL_BUFFER ? UniformKind.TEXEL_BUFFER : UniformKind.SAMPLER,
-                                index, -1, -1, uniform.gpuFormat());
+                                index, -1, 0, -1, uniform.gpuFormat());
                         } else {
                             int unit = nextSamplerUnit++;
                             if (unit >= device.maxCombinedTextureUnits) {
@@ -250,7 +255,7 @@ final class WebGlPipeline implements CompiledRenderPipeline {
                             binding = new UniformBinding(uniform.name(),
                                 uniform.type() == UniformType.INPUT_ATTACHMENT ? UniformKind.INPUT_ATTACHMENT
                                     : uniform.type() == UniformType.TEXEL_BUFFER ? UniformKind.TEXEL_BUFFER : UniformKind.SAMPLER,
-                                index, -1, unit, uniform.gpuFormat());
+                                index, -1, 0, unit, uniform.gpuFormat());
                         }
                     }
                     default -> throw new ShaderCompileException("Unhandled uniform type " + uniform.type());
@@ -260,6 +265,7 @@ final class WebGlPipeline implements CompiledRenderPipeline {
                 bindingList.add(binding);
             }
             int pushBinding = -1;
+            int pushBlockDataSize = 0;
             int pushBlock = device.gl.getUniformBlockIndex(program, "_push_constants");
             if (pushBlock != -1 && pushBlock != 0xFFFFFFFF) {
                 pushBinding = maxBinding + 1;
@@ -268,6 +274,7 @@ final class WebGlPipeline implements CompiledRenderPipeline {
                         + device.maxUniformBufferBindings);
                 }
                 device.gl.uniformBlockBinding(program, pushBlock, pushBinding);
+                pushBlockDataSize = GlExt.uniformBlockDataSize(device.gl, program, pushBlock);
             }
             device.gl.useProgram(null);
 
@@ -286,6 +293,7 @@ final class WebGlPipeline implements CompiledRenderPipeline {
 
             WebGlPipeline pipeline = new WebGlPipeline(device, info, program, vao, bindingByIndex, indexByName, bindingList, maxBinding);
             pipeline.pushConstantBinding = pushBinding;
+            pipeline.pushConstantBlockSize = pushBlockDataSize;
             program = null;
             vao = null;
             return pipeline;
