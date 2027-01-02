@@ -15,7 +15,10 @@ memory budget.
 - `official/patches/java/`: mechanical javac-compatibility fixes staged over the official source
 - `official/patches/resources/`: official asset-index objects for resources the client jar only stubs (title panorama faces and overlay)
 - `official/build.gradle.kts`: baseline compile of the official source
+- `docs/roadmap.md`: phase overview and current status
 - `docs/phase-0/`: oracle provenance, source inventory, branding audit, budgets, baseline results
+- `docs/phase-1/clean-port.md`: clean vanilla browser port milestone
+- `docs/phase-2/status.md`: optimization and WebGL2 compatibility status
 - `scripts/phase0/`: inventory generator
 - `scripts/bench/`: oracle benchmark harness and report generator
 - `bench/results/`: recorded benchmark runs
@@ -50,7 +53,8 @@ WebGL2, renders the title screen, creates a singleplayer world, renders terrain,
 HUD and inventory, and accepts keyboard, mouse and wheel input. The current
 working milestone is recorded in `docs/phase-0/vanilla-baseline.md` and tagged
 `bare-vanilla-26.4.1`. Optimization changes and local measurements are in
-`docs/phase-0/optimization-notes.md`.
+`docs/phase-0/optimization-notes.md`, with the current phase summary in
+`docs/phase-2/status.md`.
 
 ```sh
 npm run build:web
@@ -67,6 +71,15 @@ builds run in GitHub Actions (`client-probe.yml`, 12 GB Gradle heap) because the
 local 7 GB host cannot hold the compiler heap. The runtime is built with the
 Trident TeaVM jar overrides only; no Eaglercraft jars, sources or assets are
 used.
+
+## Phase map
+
+- Phase 0 (complete): baseline oracle, clean-tree rules and budgets
+- Phase 1 (complete): clean vanilla browser port, tagged `bare-vanilla-26.4.1`
+- Phase 2 (in progress): optimization, WebGL2 compatibility and packaging
+
+`docs/roadmap.md` is the top-level index. Phase 1 is recorded in
+`docs/phase-1/clean-port.md` and Phase 2 in `docs/phase-2/status.md`.
 
 ## Phase 0
 
