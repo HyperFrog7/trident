@@ -10,13 +10,26 @@ final class GlBuffers {
 
     static Uint8Array view(final ByteBuffer buffer) {
         ByteBuffer duplicate = buffer.duplicate();
-        byte[] bytes = new byte[duplicate.remaining()];
+        int length = duplicate.remaining();
+        if (duplicate.hasArray()) {
+            byte[] array = duplicate.array();
+            if (duplicate.arrayOffset() == 0 && duplicate.position() == 0 && array.length == length) {
+                return toUint8Array(array);
+            }
+        }
+        byte[] bytes = new byte[length];
         duplicate.get(bytes);
         return toUint8Array(bytes);
     }
 
     static Uint8Array fullView(final ByteBuffer buffer) {
         ByteBuffer duplicate = buffer.duplicate();
+        if (duplicate.hasArray()) {
+            byte[] array = duplicate.array();
+            if (duplicate.arrayOffset() == 0 && array.length == duplicate.capacity()) {
+                return toUint8Array(array);
+            }
+        }
         duplicate.clear();
         byte[] bytes = new byte[duplicate.remaining()];
         duplicate.get(bytes);

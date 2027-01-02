@@ -85,7 +85,7 @@ final class WebGlBuffer implements GpuBuffer {
         }
         ByteBuffer data = ByteBuffer.allocate((int) length);
         device.gl.bindBuffer(target, handle);
-        if (read || write) {
+        if (read) {
             Uint8Array readBack = Uint8Array.create((int) length);
             device.gl.getBufferSubData(target, (int) offset, readBack);
             GlBuffers.copyIntoByteBuffer(readBack, data.duplicate());
@@ -101,11 +101,7 @@ final class WebGlBuffer implements GpuBuffer {
             mappingRefCount--;
             if (write) {
                 device.gl.bindBuffer(target, handle);
-                byte[] bytes = new byte[(int) length];
-                ByteBuffer full = data.duplicate();
-                full.clear();
-                full.get(bytes);
-                device.gl.bufferSubData(target, (int) offset, GlBuffers.view(ByteBuffer.wrap(bytes)));
+                device.gl.bufferSubData(target, (int) offset, GlBuffers.fullView(data));
             }
         });
     }
