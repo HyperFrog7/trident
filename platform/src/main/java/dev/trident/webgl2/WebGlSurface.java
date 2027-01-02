@@ -4,6 +4,7 @@ import com.mojang.renderpearl.api.commands.CommandEncoder;
 import com.mojang.renderpearl.api.device.GpuSurface;
 import com.mojang.renderpearl.api.device.SurfaceException;
 import com.mojang.renderpearl.api.textures.GpuTextureView;
+import dev.trident.web.BrowserYield;
 import java.util.Collection;
 import java.util.EnumSet;
 import java.util.Optional;
@@ -81,6 +82,7 @@ final class WebGlSurface implements GpuSurface {
     @Override
     public void present() {
         device.gl.flush();
+        BrowserYield.yieldNow();
     }
 
     @Override
