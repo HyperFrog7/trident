@@ -77,6 +77,7 @@ final class WebGlSurface implements GpuSurface {
         }
         device.presentTexture((WebGlTextureView) textureView, configuration.width(), configuration.height());
         acquired = false;
+        BrowserYield.yieldNow();
     }
 
     @Override
