@@ -118,9 +118,22 @@ final class WebGlDevice implements GpuDevice {
         return nextViewId++;
     }
 
+    private boolean contextLostReported;
+
     void drainErrors() {
-        while (gl.getError() != 0) {
-            // WebGL2 has no async error callback; drain stale errors before checked operations.
+        int error = gl.getError();
+        if (error == 0) {
+            return;
+        }
+        if (gl.isContextLost()) {
+            if (!contextLostReported) {
+                contextLostReported = true;
+                Js.log("WebGL context lost");
+            }
+            return;
+        }
+        // WebGL keeps one error flag, but cap the drain so a stuck driver cannot spin here.
+        for (int i = 0; i < 8 && gl.getError() != 0; i++) {
         }
     }
 
