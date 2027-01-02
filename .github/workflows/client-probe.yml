@@ -27,6 +27,10 @@ on:
         description: Use compact wasm-gc module generation
         required: false
         default: 'true'
+      wasmopt:
+        description: Run binaryen wasm-opt -Oz over the generated module
+        required: false
+        default: 'false'
 
 permissions:
   contents: read
@@ -85,6 +89,19 @@ jobs:
             "-PtridentCompact=${COMPACT}" \
             "-Dorg.gradle.jvmargs=-Xmx${HEAP} -Xss32m -XX:MaxMetaspaceSize=1g" \
             --no-daemon --console=plain --stacktrace
+      - name: Optimize wasm with binaryen
+        if: inputs.wasmopt == 'true'
+        run: |
+          if ! command -v wasm-opt >/dev/null; then
+            sudo apt-get update
+            sudo apt-get install -y binaryen
+          fi
+          wasm-opt --version
+          wasm-opt --all-features -Oz --no-validation \
+            web/build/web/wasm-gc/trident.wasm \
+            -o /tmp/trident-opt.wasm
+          ls -l web/build/web/wasm-gc/trident.wasm /tmp/trident-opt.wasm
+          mv /tmp/trident-opt.wasm web/build/web/wasm-gc/trident.wasm
       - uses: actions/upload-artifact@v4
         with:
           name: trident-client-web
