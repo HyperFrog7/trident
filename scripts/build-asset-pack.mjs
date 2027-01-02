@@ -152,7 +152,9 @@ function encodeRawPanorama(data) {
 		}
 		offset = start + length + 4;
 	}
-	if (width <= 0 || height <= 0 || bitDepth !== 8 || (colorType !== 2 && colorType !== 6) || interlace !== 0) {
+	// The raw format is opaque RGB. Transparent RGBA images such as the title
+	// overlay must stay PNG so their alpha survives.
+	if (width <= 0 || height <= 0 || bitDepth !== 8 || colorType !== 2 || interlace !== 0) {
 		return null;
 	}
 	const channels = colorType === 6 ? 4 : 3;
