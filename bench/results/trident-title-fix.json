@@ -1,0 +1,757 @@
+{
+  "format": "trident-bench-v1",
+  "label": "trident-local-headless-swiftshader",
+  "environment": {
+    "platform": "linux",
+    "arch": "x64",
+    "node": "v26.13.1",
+    "cpu": "AMD Ryzen 5 7520U with Radeon Graphics",
+    "cores": 8,
+    "totalMemBytes": 7513001984,
+    "loadavgAtStart": [
+      2.85,
+      2.15,
+      1.35
+    ],
+    "timestamp": "2027-01-02T02:25:37.411Z"
+  },
+  "browser": {
+    "chromium": "/usr/bin/chromium",
+    "version": "Chromium 158.0.8127.88 Arch Linux",
+    "headless": true
+  },
+  "build": {
+    "dir": "/tmp/trident-web-fix1",
+    "bytes": 114058633
+  },
+  "options": {
+    "repeats": 3,
+    "timeoutSec": 140,
+    "sampleMs": 8000,
+    "viewport": {
+      "width": 1280,
+      "height": 720
+    },
+    "compress": true
+  },
+  "runs": [
+    {
+      "run": 1,
+      "startedAt": "2027-01-02T02:25:37.412Z",
+      "ok": true,
+      "timedOut": false,
+      "loadMs": 53,
+      "readyMs": 24048,
+      "titleReadyMs": 23611.699999999953,
+      "titleReadyAtMs": 23616.899999999907,
+      "status": {
+        "ready": true,
+        "error": null,
+        "diagnostic": "client-constructed",
+        "titleReady": "true",
+        "titleReadyAt": 23611.699999999953
+      },
+      "navigation": {
+        "domContentLoadedMs": 35.800000000046566,
+        "loadEventMs": 36.800000000046566,
+        "responseEndMs": 9.199999999953434
+      },
+      "frameSample": {
+        "frames": 335,
+        "windowMs": 8038.09999999986,
+        "fps": 41.66458759542938,
+        "medianIntervalMs": 16.700000000000728,
+        "p95IntervalMs": 33.400000000001455
+      },
+      "memory": {
+        "title": {
+          "metrics": {
+            "JSHeapUsedSize": 425801164,
+            "JSHeapTotalSize": 479830016,
+            "Documents": 1,
+            "Nodes": 36,
+            "Frames": 1,
+            "TaskDuration": 22.134492,
+            "ScriptDuration": 13.98825
+          },
+          "runtimeHeap": {
+            "usedSize": 425801164,
+            "totalSize": 479830016
+          },
+          "hardwareConcurrency": 8,
+          "process": {
+            "processes": 9,
+            "rssBytes": 2270834688
+          }
+        },
+        "afterSample": {
+          "metrics": {
+            "JSHeapUsedSize": 393886216,
+            "JSHeapTotalSize": 476618752,
+            "Documents": 1,
+            "Nodes": 36,
+            "Frames": 1,
+            "TaskDuration": 28.986629,
+            "ScriptDuration": 20.628403
+          },
+          "runtimeHeap": {
+            "usedSize": 393886216,
+            "totalSize": 476618752
+          },
+          "hardwareConcurrency": 8,
+          "process": {
+            "processes": 9,
+            "rssBytes": 2253099008
+          }
+        }
+      },
+      "consoleErrors": [
+        {
+          "atMs": 10116,
+          "text": "[WARN] minecraft: Not setting icon for unrecognized platform: UNKNOWN"
+        },
+        {
+          "atMs": 10118,
+          "text": "[WARN] minecraft: Attempted to end step for load_time_pre_window_ms before starting it"
+        },
+        {
+          "atMs": 21555,
+          "text": "[WARN] minecraft: Missing sound for event: minecraft:entity.allay.ambient_with_item"
+        },
+        {
+          "atMs": 21556,
+          "text": "[WARN] minecraft: Missing sound for event: minecraft:entity.allay.ambient_without_item"
+        },
+        {
+          "atMs": 21556,
+          "text": "[WARN] minecraft: Missing sound for event: minecraft:entity.allay.death"
+        },
+        {
+          "atMs": 21556,
+          "text": "[WARN] minecraft: Missing sound for event: minecraft:entity.allay.hurt"
+        },
+        {
+          "atMs": 21557,
+          "text": "[WARN] minecraft: Missing sound for event: minecraft:entity.allay.item_given"
+        },
+        {
+          "atMs": 21557,
+          "text": "[WARN] minecraft: Missing sound for event: minecraft:entity.allay.item_taken"
+        },
+        {
+          "atMs": 21557,
+          "text": "[WARN] minecraft: Missing sound for event: minecraft:entity.allay.item_thrown"
+        },
+        {
+          "atMs": 21558,
+          "text": "[WARN] minecraft: Missing sound for event: minecraft:ambient.cave"
+        },
+        {
+          "atMs": 21558,
+          "text": "[WARN] minecraft: Missing sound for event: minecraft:ambient.basalt_deltas.additions"
+        },
+        {
+          "atMs": 21558,
+          "text": "[WARN] minecraft: Missing sound for event: minecraft:ambient.basalt_deltas.loop"
+        },
+        {
+          "atMs": 21558,
+          "text": "[WARN] minecraft: Missing sound for event: minecraft:ambient.basalt_deltas.mood"
+        },
+        {
+          "atMs": 21558,
+          "text": "[WARN] minecraft: Missing sound for event: minecraft:ambient.crimson_forest.additions"
+        },
+        {
+          "atMs": 21558,
+          "text": "[WARN] minecraft: Missing sound for event: minecraft:ambient.crimson_forest.loop"
+        },
+        {
+          "atMs": 21558,
+          "text": "[WARN] minecraft: Missing sound for event: minecraft:ambient.crimson_forest.mood"
+        },
+        {
+          "atMs": 21559,
+          "text": "[WARN] minecraft: Missing sound for event: minecraft:ambient.nether_wastes.additions"
+        },
+        {
+          "atMs": 21559,
+          "text": "[WARN] minecraft: Missing sound for event: minecraft:ambient.nether_wastes.loop"
+        },
+        {
+          "atMs": 21559,
+          "text": "[WARN] minecraft: Missing sound for event: minecraft:ambient.nether_wastes.mood"
+        },
+        {
+          "atMs": 21559,
+          "text": "[WARN] minecraft: Missing sound for event: minecraft:ambient.soul_sand_valley.additions"
+        },
+        {
+          "atMs": 21559,
+          "text": "[WARN] minecraft: Missing sound for event: minecraft:ambient.soul_sand_valley.loop"
+        },
+        {
+          "atMs": 21559,
+          "text": "[WARN] minecraft: Missing sound for event: minecraft:ambient.soul_sand_valley.mood"
+        },
+        {
+          "atMs": 21559,
+          "text": "[WARN] minecraft: Missing sound for event: minecraft:ambient.warped_forest.additions"
+        },
+        {
+          "atMs": 21559,
+          "text": "[WARN] minecraft: Missing sound for event: minecraft:ambient.warped_forest.loop"
+        },
+        {
+          "atMs": 21559,
+          "text": "[WARN] minecraft: Missing sound for event: minecraft:ambient.warped_forest.mood"
+        }
+      ],
+      "pageErrors": [],
+      "screenshot": "/home/e/repos/trident/bench/results/trident-title.png",
+      "error": null,
+      "totalMs": 32762,
+      "requests": [
+        {
+          "path": "/index.html",
+          "status": 200,
+          "wireBytes": 911,
+          "bodyBytes": 2028,
+          "encoding": "gzip"
+        },
+        {
+          "path": "/trident-pack.js",
+          "status": 200,
+          "wireBytes": 1070,
+          "bodyBytes": 2874,
+          "encoding": "gzip"
+        },
+        {
+          "path": "/trident-input.js",
+          "status": 200,
+          "wireBytes": 2554,
+          "bodyBytes": 7096,
+          "encoding": "gzip"
+        },
+        {
+          "path": "/wasm-gc/trident.wasm-runtime.js",
+          "status": 200,
+          "wireBytes": 4822,
+          "bodyBytes": 14034,
+          "encoding": "gzip"
+        },
+        {
+          "path": "/trident-assets.pack.gz",
+          "status": 200,
+          "wireBytes": 5471082,
+          "bodyBytes": 5471082,
+          "encoding": null
+        },
+        {
+          "path": "/wasm-gc/trident.wasm",
+          "status": 200,
+          "wireBytes": 27649110,
+          "bodyBytes": 108561519,
+          "encoding": "gzip"
+        }
+      ],
+      "transfer": {
+        "requests": 6,
+        "wireBytes": 33129549,
+        "bodyBytes": 114058633
+      }
+    },
+    {
+      "run": 2,
+      "startedAt": "2027-01-02T02:26:10.174Z",
+      "ok": true,
+      "timedOut": false,
+      "loadMs": 61,
+      "readyMs": 22346,
+      "titleReadyMs": 22005.199999999953,
+      "titleReadyAtMs": 22011,
+      "status": {
+        "ready": true,
+        "error": null,
+        "diagnostic": "client-constructed",
+        "titleReady": "true",
+        "titleReadyAt": 22005.199999999953
+      },
+      "navigation": {
+        "domContentLoadedMs": 28.199999999953434,
+        "loadEventMs": 29.399999999906868,
+        "responseEndMs": 4.899999999906868
+      },
+      "frameSample": {
+        "frames": 332,
+        "windowMs": 8042.300000000047,
+        "fps": 41.37655162068579,
+        "medianIntervalMs": 16.700000000000728,
+        "p95IntervalMs": 49.900000000001455
+      },
+      "memory": {
+        "title": {
+          "metrics": {
+            "JSHeapUsedSize": 425058924,
+            "JSHeapTotalSize": 481153024,
+            "Documents": 1,
+            "Nodes": 36,
+            "Frames": 1,
+            "TaskDuration": 21.852124,
+            "ScriptDuration": 13.801771
+          },
+          "runtimeHeap": {
+            "usedSize": 425223896,
+            "totalSize": 481153024
+          },
+          "hardwareConcurrency": 8,
+          "process": {
+            "processes": 9,
+            "rssBytes": 2277478400
+          }
+        },
+        "afterSample": {
+          "metrics": {
+            "JSHeapUsedSize": 390405844,
+            "JSHeapTotalSize": 475570176,
+            "Documents": 1,
+            "Nodes": 36,
+            "Frames": 1,
+            "TaskDuration": 28.705286,
+            "ScriptDuration": 20.460464
+          },
+          "runtimeHeap": {
+            "usedSize": 390405844,
+            "totalSize": 475570176
+          },
+          "hardwareConcurrency": 8,
+          "process": {
+            "processes": 9,
+            "rssBytes": 2260037632
+          }
+        }
+      },
+      "consoleErrors": [
+        {
+          "atMs": 8586,
+          "text": "[WARN] minecraft: Not setting icon for unrecognized platform: UNKNOWN"
+        },
+        {
+          "atMs": 8588,
+          "text": "[WARN] minecraft: Attempted to end step for load_time_pre_window_ms before starting it"
+        },
+        {
+          "atMs": 20022,
+          "text": "[WARN] minecraft: Missing sound for event: minecraft:entity.allay.ambient_with_item"
+        },
+        {
+          "atMs": 20023,
+          "text": "[WARN] minecraft: Missing sound for event: minecraft:entity.allay.ambient_without_item"
+        },
+        {
+          "atMs": 20023,
+          "text": "[WARN] minecraft: Missing sound for event: minecraft:entity.allay.death"
+        },
+        {
+          "atMs": 20023,
+          "text": "[WARN] minecraft: Missing sound for event: minecraft:entity.allay.hurt"
+        },
+        {
+          "atMs": 20023,
+          "text": "[WARN] minecraft: Missing sound for event: minecraft:entity.allay.item_given"
+        },
+        {
+          "atMs": 20024,
+          "text": "[WARN] minecraft: Missing sound for event: minecraft:entity.allay.item_taken"
+        },
+        {
+          "atMs": 20024,
+          "text": "[WARN] minecraft: Missing sound for event: minecraft:entity.allay.item_thrown"
+        },
+        {
+          "atMs": 20024,
+          "text": "[WARN] minecraft: Missing sound for event: minecraft:ambient.cave"
+        },
+        {
+          "atMs": 20024,
+          "text": "[WARN] minecraft: Missing sound for event: minecraft:ambient.basalt_deltas.additions"
+        },
+        {
+          "atMs": 20024,
+          "text": "[WARN] minecraft: Missing sound for event: minecraft:ambient.basalt_deltas.loop"
+        },
+        {
+          "atMs": 20024,
+          "text": "[WARN] minecraft: Missing sound for event: minecraft:ambient.basalt_deltas.mood"
+        },
+        {
+          "atMs": 20024,
+          "text": "[WARN] minecraft: Missing sound for event: minecraft:ambient.crimson_forest.additions"
+        },
+        {
+          "atMs": 20024,
+          "text": "[WARN] minecraft: Missing sound for event: minecraft:ambient.crimson_forest.loop"
+        },
+        {
+          "atMs": 20024,
+          "text": "[WARN] minecraft: Missing sound for event: minecraft:ambient.crimson_forest.mood"
+        },
+        {
+          "atMs": 20025,
+          "text": "[WARN] minecraft: Missing sound for event: minecraft:ambient.nether_wastes.additions"
+        },
+        {
+          "atMs": 20025,
+          "text": "[WARN] minecraft: Missing sound for event: minecraft:ambient.nether_wastes.loop"
+        },
+        {
+          "atMs": 20025,
+          "text": "[WARN] minecraft: Missing sound for event: minecraft:ambient.nether_wastes.mood"
+        },
+        {
+          "atMs": 20025,
+          "text": "[WARN] minecraft: Missing sound for event: minecraft:ambient.soul_sand_valley.additions"
+        },
+        {
+          "atMs": 20026,
+          "text": "[WARN] minecraft: Missing sound for event: minecraft:ambient.soul_sand_valley.loop"
+        },
+        {
+          "atMs": 20026,
+          "text": "[WARN] minecraft: Missing sound for event: minecraft:ambient.soul_sand_valley.mood"
+        },
+        {
+          "atMs": 20026,
+          "text": "[WARN] minecraft: Missing sound for event: minecraft:ambient.warped_forest.additions"
+        },
+        {
+          "atMs": 20027,
+          "text": "[WARN] minecraft: Missing sound for event: minecraft:ambient.warped_forest.loop"
+        },
+        {
+          "atMs": 20027,
+          "text": "[WARN] minecraft: Missing sound for event: minecraft:ambient.warped_forest.mood"
+        }
+      ],
+      "pageErrors": [],
+      "screenshot": "/home/e/repos/trident/bench/results/trident-title-run2.png",
+      "error": null,
+      "totalMs": 31090,
+      "requests": [
+        {
+          "path": "/index.html",
+          "status": 200,
+          "wireBytes": 911,
+          "bodyBytes": 2028,
+          "encoding": "gzip"
+        },
+        {
+          "path": "/trident-pack.js",
+          "status": 200,
+          "wireBytes": 1070,
+          "bodyBytes": 2874,
+          "encoding": "gzip"
+        },
+        {
+          "path": "/trident-input.js",
+          "status": 200,
+          "wireBytes": 2554,
+          "bodyBytes": 7096,
+          "encoding": "gzip"
+        },
+        {
+          "path": "/wasm-gc/trident.wasm-runtime.js",
+          "status": 200,
+          "wireBytes": 4822,
+          "bodyBytes": 14034,
+          "encoding": "gzip"
+        },
+        {
+          "path": "/trident-assets.pack.gz",
+          "status": 200,
+          "wireBytes": 5471082,
+          "bodyBytes": 5471082,
+          "encoding": null
+        },
+        {
+          "path": "/wasm-gc/trident.wasm",
+          "status": 200,
+          "wireBytes": 27649110,
+          "bodyBytes": 108561519,
+          "encoding": "gzip"
+        }
+      ],
+      "transfer": {
+        "requests": 6,
+        "wireBytes": 33129549,
+        "bodyBytes": 114058633
+      }
+    },
+    {
+      "run": 3,
+      "startedAt": "2027-01-02T02:26:41.264Z",
+      "ok": true,
+      "timedOut": false,
+      "loadMs": 49,
+      "readyMs": 22062,
+      "titleReadyMs": 21522.399999999907,
+      "titleReadyAtMs": 21527.5,
+      "status": {
+        "ready": true,
+        "error": null,
+        "diagnostic": "client-constructed",
+        "titleReady": "true",
+        "titleReadyAt": 21522.399999999907
+      },
+      "navigation": {
+        "domContentLoadedMs": 31.5999999998603,
+        "loadEventMs": 32.299999999813735,
+        "responseEndMs": 6.399999999906868
+      },
+      "frameSample": {
+        "frames": 360,
+        "windowMs": 8038.199999999953,
+        "fps": 44.78375310305253,
+        "medianIntervalMs": 16.700000000000728,
+        "p95IntervalMs": 33.400000000001455
+      },
+      "memory": {
+        "title": {
+          "metrics": {
+            "JSHeapUsedSize": 427206800,
+            "JSHeapTotalSize": 481808384,
+            "Documents": 1,
+            "Nodes": 36,
+            "Frames": 1,
+            "TaskDuration": 21.595941,
+            "ScriptDuration": 13.302306
+          },
+          "runtimeHeap": {
+            "usedSize": 427282736,
+            "totalSize": 481808384
+          },
+          "hardwareConcurrency": 8,
+          "process": {
+            "processes": 9,
+            "rssBytes": 2280579072
+          }
+        },
+        "afterSample": {
+          "metrics": {
+            "JSHeapUsedSize": 436596624,
+            "JSHeapTotalSize": 491757568,
+            "Documents": 1,
+            "Nodes": 36,
+            "Frames": 1,
+            "TaskDuration": 28.128182,
+            "ScriptDuration": 19.659507
+          },
+          "runtimeHeap": {
+            "usedSize": 436596688,
+            "totalSize": 491757568
+          },
+          "hardwareConcurrency": 8,
+          "process": {
+            "processes": 9,
+            "rssBytes": 2302668800
+          }
+        }
+      },
+      "consoleErrors": [
+        {
+          "atMs": 9028,
+          "text": "[WARN] minecraft: Not setting icon for unrecognized platform: UNKNOWN"
+        },
+        {
+          "atMs": 9029,
+          "text": "[WARN] minecraft: Attempted to end step for load_time_pre_window_ms before starting it"
+        },
+        {
+          "atMs": 20133,
+          "text": "[WARN] minecraft: Missing sound for event: minecraft:entity.allay.ambient_with_item"
+        },
+        {
+          "atMs": 20133,
+          "text": "[WARN] minecraft: Missing sound for event: minecraft:entity.allay.ambient_without_item"
+        },
+        {
+          "atMs": 20133,
+          "text": "[WARN] minecraft: Missing sound for event: minecraft:entity.allay.death"
+        },
+        {
+          "atMs": 20134,
+          "text": "[WARN] minecraft: Missing sound for event: minecraft:entity.allay.hurt"
+        },
+        {
+          "atMs": 20134,
+          "text": "[WARN] minecraft: Missing sound for event: minecraft:entity.allay.item_given"
+        },
+        {
+          "atMs": 20134,
+          "text": "[WARN] minecraft: Missing sound for event: minecraft:entity.allay.item_taken"
+        },
+        {
+          "atMs": 20135,
+          "text": "[WARN] minecraft: Missing sound for event: minecraft:entity.allay.item_thrown"
+        },
+        {
+          "atMs": 20135,
+          "text": "[WARN] minecraft: Missing sound for event: minecraft:ambient.cave"
+        },
+        {
+          "atMs": 20135,
+          "text": "[WARN] minecraft: Missing sound for event: minecraft:ambient.basalt_deltas.additions"
+        },
+        {
+          "atMs": 20135,
+          "text": "[WARN] minecraft: Missing sound for event: minecraft:ambient.basalt_deltas.loop"
+        },
+        {
+          "atMs": 20136,
+          "text": "[WARN] minecraft: Missing sound for event: minecraft:ambient.basalt_deltas.mood"
+        },
+        {
+          "atMs": 20136,
+          "text": "[WARN] minecraft: Missing sound for event: minecraft:ambient.crimson_forest.additions"
+        },
+        {
+          "atMs": 20136,
+          "text": "[WARN] minecraft: Missing sound for event: minecraft:ambient.crimson_forest.loop"
+        },
+        {
+          "atMs": 20136,
+          "text": "[WARN] minecraft: Missing sound for event: minecraft:ambient.crimson_forest.mood"
+        },
+        {
+          "atMs": 20137,
+          "text": "[WARN] minecraft: Missing sound for event: minecraft:ambient.nether_wastes.additions"
+        },
+        {
+          "atMs": 20137,
+          "text": "[WARN] minecraft: Missing sound for event: minecraft:ambient.nether_wastes.loop"
+        },
+        {
+          "atMs": 20138,
+          "text": "[WARN] minecraft: Missing sound for event: minecraft:ambient.nether_wastes.mood"
+        },
+        {
+          "atMs": 20138,
+          "text": "[WARN] minecraft: Missing sound for event: minecraft:ambient.soul_sand_valley.additions"
+        },
+        {
+          "atMs": 20138,
+          "text": "[WARN] minecraft: Missing sound for event: minecraft:ambient.soul_sand_valley.loop"
+        },
+        {
+          "atMs": 20138,
+          "text": "[WARN] minecraft: Missing sound for event: minecraft:ambient.soul_sand_valley.mood"
+        },
+        {
+          "atMs": 20138,
+          "text": "[WARN] minecraft: Missing sound for event: minecraft:ambient.warped_forest.additions"
+        },
+        {
+          "atMs": 20139,
+          "text": "[WARN] minecraft: Missing sound for event: minecraft:ambient.warped_forest.loop"
+        },
+        {
+          "atMs": 20139,
+          "text": "[WARN] minecraft: Missing sound for event: minecraft:ambient.warped_forest.mood"
+        }
+      ],
+      "pageErrors": [],
+      "screenshot": "/home/e/repos/trident/bench/results/trident-title-run3.png",
+      "error": null,
+      "totalMs": 30888,
+      "requests": [
+        {
+          "path": "/index.html",
+          "status": 200,
+          "wireBytes": 911,
+          "bodyBytes": 2028,
+          "encoding": "gzip"
+        },
+        {
+          "path": "/trident-pack.js",
+          "status": 200,
+          "wireBytes": 1070,
+          "bodyBytes": 2874,
+          "encoding": "gzip"
+        },
+        {
+          "path": "/trident-input.js",
+          "status": 200,
+          "wireBytes": 2554,
+          "bodyBytes": 7096,
+          "encoding": "gzip"
+        },
+        {
+          "path": "/wasm-gc/trident.wasm-runtime.js",
+          "status": 200,
+          "wireBytes": 4822,
+          "bodyBytes": 14034,
+          "encoding": "gzip"
+        },
+        {
+          "path": "/trident-assets.pack.gz",
+          "status": 200,
+          "wireBytes": 5471082,
+          "bodyBytes": 5471082,
+          "encoding": null
+        },
+        {
+          "path": "/wasm-gc/trident.wasm",
+          "status": 200,
+          "wireBytes": 27649110,
+          "bodyBytes": 108561519,
+          "encoding": "gzip"
+        }
+      ],
+      "transfer": {
+        "requests": 6,
+        "wireBytes": 33129549,
+        "bodyBytes": 114058633
+      }
+    }
+  ],
+  "summary": {
+    "runs": 3,
+    "ok": 3,
+    "readyMs": {
+      "n": 3,
+      "min": 22062,
+      "median": 22346,
+      "max": 24048
+    },
+    "titleReadyMs": {
+      "n": 3,
+      "min": 21522.399999999907,
+      "median": 22005.199999999953,
+      "max": 23611.699999999953
+    },
+    "fps": {
+      "n": 3,
+      "min": 41.37655162068579,
+      "median": 41.66458759542938,
+      "max": 44.78375310305253
+    },
+    "titleJsHeapUsedBytes": {
+      "n": 3,
+      "min": 425223896,
+      "median": 425801164,
+      "max": 427282736
+    },
+    "titleProcessRssBytes": {
+      "n": 3,
+      "min": 2270834688,
+      "median": 2277478400,
+      "max": 2280579072
+    },
+    "transferWireBytes": {
+      "n": 3,
+      "min": 33129549,
+      "median": 33129549,
+      "max": 33129549
+    }
+  }
+}
