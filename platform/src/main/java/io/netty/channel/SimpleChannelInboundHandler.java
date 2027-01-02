@@ -17,7 +17,7 @@ public abstract class SimpleChannelInboundHandler<I> extends ChannelInboundHandl
     }
 
     protected SimpleChannelInboundHandler(boolean autoRelease) {
-        this.matcher = TypeParameterMatcher.get(Object.class);
+        this.matcher = TypeParameterMatcher.find(this, SimpleChannelInboundHandler.class, "I");
         this.autoRelease = autoRelease;
     }
 
