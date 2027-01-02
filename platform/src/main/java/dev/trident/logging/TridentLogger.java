@@ -45,6 +45,11 @@ public final class TridentLogger extends LegacyAbstractLogger {
    @Override
    protected void handleNormalizedLoggingCall(final Level level, final Marker marker, final String message,
       final Object[] arguments, final Throwable throwable) {
+      // The vanilla asset tree ships without sound files, so the sound engine logs
+      // one warning per registered event during reload; skip that console burst.
+      if (level == Level.WARN && "Missing sound for event: {}".equals(message)) {
+         return;
+      }
       String formatted = arguments == null || arguments.length == 0
          ? message
          : MessageFormatter.basicArrayFormat(message, arguments);

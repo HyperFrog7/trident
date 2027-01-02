@@ -90,9 +90,54 @@ function buildArchive(prefix, entries, path) {
 	);
 }
 
+function minifyJson(text) {
+	let out = "";
+	let inString = false;
+	let escaped = false;
+	let start = 0;
+	for (let i = 0; i < text.length; i++) {
+		const ch = text.charCodeAt(i);
+		if (inString) {
+			if (escaped) {
+				escaped = false;
+			} else if (ch === 0x5c) {
+				escaped = true;
+			} else if (ch === 0x22) {
+				inString = false;
+			}
+			continue;
+		}
+		if (ch === 0x22) {
+			inString = true;
+		} else if (ch <= 0x20) {
+			out += text.slice(start, i);
+			start = i + 1;
+		}
+	}
+	return start === 0 ? text : out + text.slice(start);
+}
+
+function readEntry(path, full) {
+	const data = readFileSync(full);
+	if (!path.endsWith(".json")) {
+		return data;
+	}
+	const text = data.toString("utf8");
+	if (text.includes("\ufeff")) {
+		return data;
+	}
+	try {
+		const compact = minifyJson(text);
+		JSON.parse(compact);
+		return Buffer.from(compact, "utf8");
+	} catch {
+		return data;
+	}
+}
+
 const allEntries = Array.from(filesByPath, ([path, full]) => ({
 	path,
-	data: readFileSync(full)
+	data: readEntry(path, full)
 })).sort((a, b) => (a.path < b.path ? -1 : a.path > b.path ? 1 : 0));
 
 // Data packs are only opened when a world starts, so they ship separately and load
