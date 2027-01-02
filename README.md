@@ -45,17 +45,21 @@ TeaVM is built from our reviewed fork at `HyperFrog7/trident-teavm`
 npm run fetch:teavm
 ```
 
-The current web target is a minimal runtime probe that compiles with the fork,
-creates a WebGL2 canvas and paints a frame:
+The web target boots the official 26.4.1 client through TeaVM wasm-gc and
+WebGL2, renders the title screen, creates a singleplayer world, renders terrain,
+HUD and inventory, and accepts keyboard, mouse and wheel input. The current
+working milestone is recorded in `docs/phase-0/vanilla-baseline.md` and tagged
+`bare-vanilla-26.4.1`.
 
 ```sh
 npm run build:web
-npm run smoke:web
 ```
 
-`web/build/web/` holds `index.html`, `wasm-gc/trident.wasm` and
-`wasm-gc/trident.wasm-runtime.js`. The runtime is built with the Trident TeaVM
-jar overrides only; no Eaglercraft jars or sources are used.
+`web/build/web/` holds `index.html`, `trident-input.js`, `trident-pack.js` and
+`wasm-gc/trident.wasm`. Full wasm builds run in GitHub Actions
+(`client-probe.yml`) because the local 7 GB host cannot hold the compiler heap.
+The runtime is built with the Trident TeaVM jar overrides only; no Eaglercraft
+jars, sources or assets are used.
 
 ## Phase 0
 
