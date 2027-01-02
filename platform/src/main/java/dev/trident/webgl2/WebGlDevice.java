@@ -177,27 +177,36 @@ final class WebGlDevice implements GpuDevice {
         }
         GlConst.FormatInfo formatInfo = GlConst.formatInfo(format);
         int target = cubemap ? GlConst.TEXTURE_CUBE_MAP : GlConst.TEXTURE_2D;
-        WebGLTexture handle = gl.createTexture();
-        gl.bindTexture(target, handle);
-        drainErrors();
-        gl.texStorage2D(target, mipLevels, formatInfo.internalFormat, width, height);
-        int error = gl.getError();
-        if (error != 0) {
-            gl.deleteTexture(handle);
-            throw new IllegalArgumentException("Could not allocate " + width + "x" + height + " " + format + " texture '" + label + "' (GL error " + error + ")");
+        int bindingParameter = cubemap ? GlConst.TEXTURE_BINDING_CUBE_MAP : GlConst.TEXTURE_BINDING_2D;
+        int savedUnit = gl.getParameteri(GlConst.ACTIVE_TEXTURE);
+        gl.activeTexture(GlConst.TEXTURE0);
+        WebGLTexture savedBinding = GlExt.textureParameter(gl, bindingParameter);
+        try {
+            WebGLTexture handle = gl.createTexture();
+            gl.bindTexture(target, handle);
+            drainErrors();
+            gl.texStorage2D(target, mipLevels, formatInfo.internalFormat, width, height);
+            int error = gl.getError();
+            if (error != 0) {
+                gl.deleteTexture(handle);
+                throw new IllegalArgumentException("Could not allocate " + width + "x" + height + " " + format + " texture '" + label + "' (GL error " + error + ")");
+            }
+            gl.texParameteri(target, GlConst.TEXTURE_BASE_LEVEL, 0);
+            gl.texParameteri(target, GlConst.TEXTURE_MAX_LEVEL, mipLevels - 1);
+            gl.texParameteri(target, GlConst.TEXTURE_MIN_FILTER, GlConst.NEAREST);
+            gl.texParameteri(target, GlConst.TEXTURE_MAG_FILTER, GlConst.NEAREST);
+            gl.texParameteri(target, GlConst.TEXTURE_WRAP_S, GlConst.CLAMP_TO_EDGE);
+            gl.texParameteri(target, GlConst.TEXTURE_WRAP_T, GlConst.CLAMP_TO_EDGE);
+            if (formatInfo.depth || formatInfo.stencil) {
+                gl.texParameteri(target, GlConst.TEXTURE_COMPARE_MODE, GlConst.NONE);
+            }
+            WebGlTexture texture = new WebGlTexture(this, usage, label, format, width, height, depthOrLayers, mipLevels, handle);
+            texture.serial = allocateTextureId();
+            return texture;
+        } finally {
+            gl.bindTexture(target, savedBinding);
+            gl.activeTexture(savedUnit);
         }
-        gl.texParameteri(target, GlConst.TEXTURE_BASE_LEVEL, 0);
-        gl.texParameteri(target, GlConst.TEXTURE_MAX_LEVEL, mipLevels - 1);
-        gl.texParameteri(target, GlConst.TEXTURE_MIN_FILTER, GlConst.NEAREST);
-        gl.texParameteri(target, GlConst.TEXTURE_MAG_FILTER, GlConst.NEAREST);
-        gl.texParameteri(target, GlConst.TEXTURE_WRAP_S, GlConst.CLAMP_TO_EDGE);
-        gl.texParameteri(target, GlConst.TEXTURE_WRAP_T, GlConst.CLAMP_TO_EDGE);
-        if (formatInfo.depth || formatInfo.stencil) {
-            gl.texParameteri(target, GlConst.TEXTURE_COMPARE_MODE, GlConst.NONE);
-        }
-        WebGlTexture texture = new WebGlTexture(this, usage, label, format, width, height, depthOrLayers, mipLevels, handle);
-        texture.serial = allocateTextureId();
-        return texture;
     }
 
     @Override

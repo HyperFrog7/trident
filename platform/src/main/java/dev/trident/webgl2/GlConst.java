@@ -34,6 +34,10 @@ final class GlConst {
     static final int PIXEL_UNPACK_BUFFER = 35052;
     static final int TEXTURE_2D = 3553;
     static final int TEXTURE_CUBE_MAP = 34067;
+    static final int ACTIVE_TEXTURE = 34016;
+    static final int TEXTURE_BINDING_2D = 32873;
+    static final int TEXTURE_BINDING_CUBE_MAP = 34068;
+    static final int PIXEL_UNPACK_BUFFER_BINDING = 35053;
     static final int[] CUBEMAP_TARGETS = { 34069, 34070, 34071, 34072, 34073, 34074 };
 
     static final int STATIC_DRAW = 35044;

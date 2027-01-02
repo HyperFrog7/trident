@@ -5,7 +5,9 @@ import org.teavm.jso.typedarrays.ArrayBuffer;
 import org.teavm.jso.typedarrays.Uint8Array;
 import org.teavm.jso.JSObject;
 import org.teavm.jso.webgl.WebGL2RenderingContext;
+import org.teavm.jso.webgl.WebGLBuffer;
 import org.teavm.jso.webgl.WebGLQuery;
+import org.teavm.jso.webgl.WebGLTexture;
 import org.teavm.jso.webgl.WebGLSync;
 
 final class GlExt {
@@ -33,6 +35,12 @@ final class GlExt {
 
     @JSBody(params = { "gl", "sync", "flags", "timeout" }, script = "return gl.clientWaitSync(sync, flags, Number(timeout));")
     static native int clientWaitSync(WebGL2RenderingContext gl, WebGLSync sync, int flags, long timeout);
+
+    @JSBody(params = { "gl", "pname" }, script = "return gl.getParameter(pname);")
+    static native WebGLTexture textureParameter(WebGL2RenderingContext gl, int pname);
+
+    @JSBody(params = { "gl", "pname" }, script = "return gl.getParameter(pname);")
+    static native WebGLBuffer bufferParameter(WebGL2RenderingContext gl, int pname);
 
     @JSBody(params = { "gl", "query", "target" }, script = "gl.queryCounterEXT(query, target);")
     static native void queryCounterEXT(WebGL2RenderingContext gl, WebGLQuery query, int target);

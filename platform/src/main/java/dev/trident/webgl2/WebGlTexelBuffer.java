@@ -2,6 +2,7 @@ package dev.trident.webgl2;
 
 import com.mojang.renderpearl.api.GpuFormat;
 import org.jspecify.annotations.Nullable;
+import org.teavm.jso.webgl.WebGLBuffer;
 import org.teavm.jso.webgl.WebGLTexture;
 
 /**
@@ -73,21 +74,31 @@ final class WebGlTexelBuffer {
             throw new IllegalStateException("Texel buffer '" + buffer.label() + "' needs a " + width + "x" + height
                 + " texture, above the device limit " + maxTextureSize);
         }
-        WebGLTexture texture = device.gl.createTexture();
-        device.gl.bindTexture(GlConst.TEXTURE_2D, texture);
-        device.gl.texStorage2D(GlConst.TEXTURE_2D, 1, info.internalFormat, width, height);
-        int error = device.gl.getError();
-        if (error != 0) {
-            device.gl.deleteTexture(texture);
-            throw new IllegalStateException("Could not allocate texel texture for buffer '" + buffer.label()
-                + "' (" + width + "x" + height + ", " + format + ", GL error " + error + ")");
+        int savedUnit = device.gl.getParameteri(GlConst.ACTIVE_TEXTURE);
+        device.gl.activeTexture(GlConst.TEXTURE0);
+        WebGLTexture savedBinding = GlExt.textureParameter(device.gl, GlConst.TEXTURE_BINDING_2D);
+        WebGLTexture texture = null;
+        try {
+            texture = device.gl.createTexture();
+            device.gl.bindTexture(GlConst.TEXTURE_2D, texture);
+            device.gl.texStorage2D(GlConst.TEXTURE_2D, 1, info.internalFormat, width, height);
+            int error = device.gl.getError();
+            if (error != 0) {
+                device.gl.deleteTexture(texture);
+                texture = null;
+                throw new IllegalStateException("Could not allocate texel texture for buffer '" + buffer.label()
+                    + "' (" + width + "x" + height + ", " + format + ", GL error " + error + ")");
+            }
+            device.gl.texParameteri(GlConst.TEXTURE_2D, GlConst.TEXTURE_MIN_FILTER, GlConst.NEAREST);
+            device.gl.texParameteri(GlConst.TEXTURE_2D, GlConst.TEXTURE_MAG_FILTER, GlConst.NEAREST);
+            device.gl.texParameteri(GlConst.TEXTURE_2D, GlConst.TEXTURE_WRAP_S, GlConst.CLAMP_TO_EDGE);
+            device.gl.texParameteri(GlConst.TEXTURE_2D, GlConst.TEXTURE_WRAP_T, GlConst.CLAMP_TO_EDGE);
+            device.gl.texParameteri(GlConst.TEXTURE_2D, GlConst.TEXTURE_BASE_LEVEL, 0);
+            device.gl.texParameteri(GlConst.TEXTURE_2D, GlConst.TEXTURE_MAX_LEVEL, 0);
+        } finally {
+            device.gl.bindTexture(GlConst.TEXTURE_2D, savedBinding);
+            device.gl.activeTexture(savedUnit);
         }
-        device.gl.texParameteri(GlConst.TEXTURE_2D, GlConst.TEXTURE_MIN_FILTER, GlConst.NEAREST);
-        device.gl.texParameteri(GlConst.TEXTURE_2D, GlConst.TEXTURE_MAG_FILTER, GlConst.NEAREST);
-        device.gl.texParameteri(GlConst.TEXTURE_2D, GlConst.TEXTURE_WRAP_S, GlConst.CLAMP_TO_EDGE);
-        device.gl.texParameteri(GlConst.TEXTURE_2D, GlConst.TEXTURE_WRAP_T, GlConst.CLAMP_TO_EDGE);
-        device.gl.texParameteri(GlConst.TEXTURE_2D, GlConst.TEXTURE_BASE_LEVEL, 0);
-        device.gl.texParameteri(GlConst.TEXTURE_2D, GlConst.TEXTURE_MAX_LEVEL, 0);
         handle = texture;
         created = true;
         // Upload the whole buffer on first bind.
@@ -100,26 +111,46 @@ final class WebGlTexelBuffer {
         GlConst.FormatInfo info = GlConst.formatInfo(format);
         int fullRows = totalTexels / width;
         int tailWidth = totalTexels % width;
-        device.gl.bindTexture(GlConst.TEXTURE_2D, handle);
-        device.gl.bindBuffer(GlConst.PIXEL_UNPACK_BUFFER, buffer.handle);
-        device.gl.pixelStorei(GlConst.UNPACK_ALIGNMENT, Math.max(1, format.byteAlignment()));
-        device.gl.pixelStorei(GlConst.UNPACK_ROW_LENGTH, 0);
-        device.gl.pixelStorei(GlConst.UNPACK_IMAGE_HEIGHT, 0);
-        device.gl.pixelStorei(GlConst.UNPACK_SKIP_PIXELS, 0);
-        device.gl.pixelStorei(GlConst.UNPACK_SKIP_ROWS, 0);
-        int rowBytes = width * texelBytes;
-        int fullEnd = Math.min(lastRow, fullRows - 1);
-        if (firstRow <= fullEnd) {
-            int rows = fullEnd - firstRow + 1;
-            GlExt.texSubImage2DOffset(device.gl, GlConst.TEXTURE_2D, 0, 0, firstRow, width, rows, info.format, info.type,
-                (long) firstRow * rowBytes);
+        int savedUnit = device.gl.getParameteri(GlConst.ACTIVE_TEXTURE);
+        device.gl.activeTexture(GlConst.TEXTURE0);
+        WebGLTexture savedBinding = GlExt.textureParameter(device.gl, GlConst.TEXTURE_BINDING_2D);
+        WebGLBuffer savedUnpack = GlExt.bufferParameter(device.gl, GlConst.PIXEL_UNPACK_BUFFER_BINDING);
+        int savedAlignment = device.gl.getParameteri(GlConst.UNPACK_ALIGNMENT);
+        int savedRowLength = device.gl.getParameteri(GlConst.UNPACK_ROW_LENGTH);
+        int savedImageHeight = device.gl.getParameteri(GlConst.UNPACK_IMAGE_HEIGHT);
+        int savedSkipPixels = device.gl.getParameteri(GlConst.UNPACK_SKIP_PIXELS);
+        int savedSkipRows = device.gl.getParameteri(GlConst.UNPACK_SKIP_ROWS);
+        int error;
+        try {
+            device.gl.bindTexture(GlConst.TEXTURE_2D, handle);
+            device.gl.bindBuffer(GlConst.PIXEL_UNPACK_BUFFER, buffer.handle);
+            device.gl.pixelStorei(GlConst.UNPACK_ALIGNMENT, Math.max(1, format.byteAlignment()));
+            device.gl.pixelStorei(GlConst.UNPACK_ROW_LENGTH, 0);
+            device.gl.pixelStorei(GlConst.UNPACK_IMAGE_HEIGHT, 0);
+            device.gl.pixelStorei(GlConst.UNPACK_SKIP_PIXELS, 0);
+            device.gl.pixelStorei(GlConst.UNPACK_SKIP_ROWS, 0);
+            int rowBytes = width * texelBytes;
+            int fullEnd = Math.min(lastRow, fullRows - 1);
+            if (firstRow <= fullEnd) {
+                int rows = fullEnd - firstRow + 1;
+                GlExt.texSubImage2DOffset(device.gl, GlConst.TEXTURE_2D, 0, 0, firstRow, width, rows, info.format, info.type,
+                    (long) firstRow * rowBytes);
+            }
+            if (tailWidth != 0 && lastRow >= fullRows && firstRow <= fullRows) {
+                GlExt.texSubImage2DOffset(device.gl, GlConst.TEXTURE_2D, 0, 0, fullRows, tailWidth, 1, info.format, info.type,
+                    (long) fullRows * rowBytes);
+            }
+            error = device.gl.getError();
+        } finally {
+            device.gl.bindBuffer(GlConst.PIXEL_UNPACK_BUFFER, savedUnpack);
+            device.gl.pixelStorei(GlConst.UNPACK_ALIGNMENT, savedAlignment);
+            device.gl.pixelStorei(GlConst.UNPACK_ROW_LENGTH, savedRowLength);
+            device.gl.pixelStorei(GlConst.UNPACK_IMAGE_HEIGHT, savedImageHeight);
+            device.gl.pixelStorei(GlConst.UNPACK_SKIP_PIXELS, savedSkipPixels);
+            device.gl.pixelStorei(GlConst.UNPACK_SKIP_ROWS, savedSkipRows);
+            device.gl.bindTexture(GlConst.TEXTURE_2D, savedBinding);
+            device.gl.activeTexture(savedUnit);
         }
-        if (tailWidth != 0 && lastRow >= fullRows && firstRow <= fullRows) {
-            GlExt.texSubImage2DOffset(device.gl, GlConst.TEXTURE_2D, 0, 0, fullRows, tailWidth, 1, info.format, info.type,
-                (long) fullRows * rowBytes);
-        }
-        device.gl.bindBuffer(GlConst.PIXEL_UNPACK_BUFFER, null);
-        int error = device.gl.getError();
         if (error != 0) {
             throw new IllegalStateException("Texel texture upload failed for buffer '" + buffer.label()
                 + "' (" + format + ", GL error " + error + ")");
