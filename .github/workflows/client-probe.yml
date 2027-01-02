@@ -92,12 +92,13 @@ jobs:
       - name: Optimize wasm with binaryen
         if: inputs.wasmopt == 'true'
         run: |
-          if ! command -v wasm-opt >/dev/null; then
-            sudo apt-get update
-            sudo apt-get install -y binaryen
-          fi
-          wasm-opt --version
-          wasm-opt --all-features -Oz --no-validation \
+          mkdir -p /tmp/binaryen
+          curl -fsSL \
+            https://github.com/WebAssembly/binaryen/releases/download/version_130/binaryen-version_130-x86_64-linux.tar.gz \
+            | tar -xz -C /tmp/binaryen
+          WASMOPT=$(find /tmp/binaryen -path '*/bin/wasm-opt' -type f | head -1)
+          "$WASMOPT" --version
+          "$WASMOPT" --all-features -Oz --no-validation \
             web/build/web/wasm-gc/trident.wasm \
             -o /tmp/trident-opt.wasm
           ls -l web/build/web/wasm-gc/trident.wasm /tmp/trident-opt.wasm
