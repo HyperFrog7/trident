@@ -8,9 +8,9 @@ on:
         required: false
         default: dev.trident.web.TridentMain
       optimization:
-        description: TeaVM optimization level
+        description: TeaVM optimization level (NONE for fast probes, BALANCED for release builds)
         required: false
-        default: BALANCED
+        default: NONE
       heap:
         description: Gradle JVM heap
         required: false
@@ -62,15 +62,27 @@ jobs:
           key: gradle-${{ runner.os }}-${{ hashFiles('gradle/wrapper/gradle-wrapper.properties', 'gradle.properties', '**/build.gradle.kts', 'settings.gradle.kts') }}
           restore-keys: |
             gradle-${{ runner.os }}-
-      - name: Restore compiled baseline
+      - name: Restore compiled official baseline
         uses: actions/cache@v4
         with:
-          path: |
-            official/build
-            platform/build
-          key: baseline-${{ runner.os }}-${{ hashFiles('official/build.gradle.kts', 'official/patches/java/**', 'platform/build.gradle.kts', 'platform/src/**', 'third_party/teavm/manifest.json') }}
+          path: official/build
+          key: official-${{ runner.os }}-${{ hashFiles('official/**', 'third_party/teavm/manifest.json') }}
           restore-keys: |
-            baseline-${{ runner.os }}-
+            official-${{ runner.os }}-
+      - name: Restore compiled platform baseline
+        uses: actions/cache@v4
+        with:
+          path: platform/build
+          key: platform-${{ runner.os }}-${{ hashFiles('platform/**', 'third_party/teavm/manifest.json') }}
+          restore-keys: |
+            platform-${{ runner.os }}-
+      - name: Restore packed assets
+        uses: actions/cache@v4
+        with:
+          path: web/build/asset-pack
+          key: assets-${{ runner.os }}-${{ hashFiles('official/26.4.1/assets/**', 'official/patches/resources/**', 'scripts/build-asset-pack.mjs') }}
+          restore-keys: |
+            assets-${{ runner.os }}-
       - run: node scripts/fetch-teavm-fork.mjs
       - name: Build wasm client
         env:

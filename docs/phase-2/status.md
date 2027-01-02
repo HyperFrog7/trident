@@ -61,9 +61,21 @@ WebGL2 drivers. Full per-commit local measurements live in
 The std140 fix addresses the Chrome failure where strict ANGLE logged repeated
 `GL_INVALID_OPERATION` uniform buffer size errors and then threw
 `copyBufferToTexture failed for minecraft:default/0 (GL error 1282)` during
-`LoadingOverlay`. The fix is committed; the rebuilt single-file artifact still
-needs its post-fix title and world verification on hardware ANGLE and
-SwiftShader.
+`LoadingOverlay`. A rebuilt single-file artifact from commit `96a98f13`
+verified on hardware ANGLE with zero GL errors: the title screen rendered and a
+new singleplayer world reached `worldReady`. The same content rendered under
+SwiftShader on the earlier fix check.
+
+### Fast CI probes
+
+`client-probe.yml` now defaults to `optimization=NONE`, which maps to TeaVM's
+lazy SIMPLE pipeline and skips devirtualization, class initializer analysis,
+inlining and optimization. A probe build completed in 3m49s instead of 12m47s.
+The resulting artifact is larger (44.9 MB single-file HTML versus 39.8 MB) and
+unoptimized; pass `-f optimization=BALANCED` when producing a release build
+that matches the measured budgets. Compiled official and platform baseline
+caches and the packed asset cache are keyed separately so platform fixes do
+not force official recompilation.
 
 ## Current local measurements
 
@@ -92,9 +104,8 @@ measured on the reference low-end machine.
 
 ## Open work
 
-- Validate the `8320ffb3` WebGL2 fix in a rebuilt single-file HTML artifact on
-  strict hardware ANGLE and SwiftShader with no GL errors and a rendered title
-  and world.
+- Validate the `8320ffb3` WebGL2 fix on SwiftShader with the rebuilt artifact
+  and repeat the world check on that backend as well.
 - Measure warm title, cold title, first playable frame, frame rate and process
   memory on the reference low-end Chromebook class machine.
 - Reduce startup and memory further, especially retained model, texture and
