@@ -433,8 +433,10 @@ public abstract class BlockBehaviour implements FeatureElement {
       private static final Direction[] DIRECTIONS = Direction.values();
       private static final VoxelShape[] EMPTY_OCCLUSION_SHAPES = Util.make(new VoxelShape[DIRECTIONS.length], s -> Arrays.fill(s, Shapes.empty()));
       private static final VoxelShape[] FULL_BLOCK_OCCLUSION_SHAPES = Util.make(new VoxelShape[DIRECTIONS.length], s -> Arrays.fill(s, Shapes.block()));
-      private final int lightEmission;
-      private final boolean useShapeForLightOcclusion;
+      private int lightEmission;
+      private boolean lightReady;
+      private boolean useShapeForLightOcclusion;
+      private boolean shapeLightReady;
       private final boolean isAir;
       private final boolean ignitedByLava;
       @Deprecated
@@ -442,7 +444,8 @@ public abstract class BlockBehaviour implements FeatureElement {
       @Deprecated
       private boolean legacySolid;
       private final PushReaction pushReaction;
-      private final MapColor mapColor;
+      private MapColor mapColor;
+      private boolean mapColorReady;
       private final float destroySpeed;
       private final boolean requiresCorrectToolForDrops;
       private final boolean canOcclude;
@@ -458,7 +461,9 @@ public abstract class BlockBehaviour implements FeatureElement {
       private BlockBehaviour.BlockStateBase.@Nullable Cache cache;
       private boolean cacheReady;
       private FluidState fluidState = Fluids.EMPTY.defaultFluidState();
+      private boolean fluidReady;
       private boolean isRandomlyTicking;
+      private boolean randomTickReady;
       private boolean solidRender;
       private VoxelShape occlusionShape;
       private VoxelShape[] occlusionShapesByFace;
@@ -470,13 +475,10 @@ public abstract class BlockBehaviour implements FeatureElement {
       protected BlockStateBase(final Block owner, final Property<?>[] propertyKeys, final Comparable<?>[] propertyValues) {
          super(owner, propertyKeys, propertyValues);
          BlockBehaviour.Properties properties = owner.properties;
-         this.lightEmission = properties.lightEmission.applyAsInt(this.asState());
-         this.useShapeForLightOcclusion = owner.useShapeForLightOcclusion(this.asState());
          this.isAir = properties.isAir;
          this.ignitedByLava = properties.ignitedByLava;
          this.liquid = properties.liquid;
          this.pushReaction = properties.pushReaction;
-         this.mapColor = properties.mapColor.apply(this.asState());
          this.destroySpeed = properties.destroyTime;
          this.requiresCorrectToolForDrops = properties.requiresCorrectToolForDrops;
          this.canOcclude = properties.canOcclude;
@@ -516,8 +518,6 @@ public abstract class BlockBehaviour implements FeatureElement {
       }
 
       public void initCache() {
-         this.fluidState = this.owner.getFluidState(this.asState());
-         this.isRandomlyTicking = this.owner.isRandomlyTicking(this.asState());
       }
 
       private void ensureCache() {
@@ -607,10 +607,18 @@ public abstract class BlockBehaviour implements FeatureElement {
       }
 
       public boolean useShapeForLightOcclusion() {
+         if (!this.shapeLightReady) {
+            this.shapeLightReady = true;
+            this.useShapeForLightOcclusion = this.owner.useShapeForLightOcclusion(this.asState());
+         }
          return this.useShapeForLightOcclusion;
       }
 
       public int getLightEmission() {
+         if (!this.lightReady) {
+            this.lightReady = true;
+            this.lightEmission = this.owner.properties.lightEmission.applyAsInt(this.asState());
+         }
          return this.lightEmission;
       }
 
@@ -628,6 +636,10 @@ public abstract class BlockBehaviour implements FeatureElement {
       }
 
       public MapColor getMapColor(final BlockGetter level, final BlockPos pos) {
+         if (!this.mapColorReady) {
+            this.mapColorReady = true;
+            this.mapColor = this.owner.properties.mapColor.apply(this.asState());
+         }
          return this.mapColor;
       }
 
@@ -916,10 +928,18 @@ public abstract class BlockBehaviour implements FeatureElement {
       }
 
       public FluidState getFluidState() {
+         if (!this.fluidReady) {
+            this.fluidReady = true;
+            this.fluidState = this.owner.getFluidState(this.asState());
+         }
          return this.fluidState;
       }
 
       public boolean isRandomlyTicking() {
+         if (!this.randomTickReady) {
+            this.randomTickReady = true;
+            this.isRandomlyTicking = this.owner.isRandomlyTicking(this.asState());
+         }
          return this.isRandomlyTicking;
       }
 
