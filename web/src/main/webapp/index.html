@@ -22,15 +22,12 @@ window.__tridentStatus = status;
 window.getTridentStatus = () => status;
 status.pageStartAt = performance.now();
 (async () => {
-  try {
-    await window.tridentPackReady;
+  // Start the archive fetch and the wasm streaming compile together so a slow
+  // network download of either one does not delay the other.
+  const packReady = window.tridentPackReady.then(() => {
     status.packReadyAt = performance.now();
-  } catch (error) {
-    status.error = String(error);
-    console.error(error);
-    return;
-  }
-  const teavm = await TeaVM.wasmGC.load("wasm-gc/trident.wasm", {
+  });
+  const teavmReady = TeaVM.wasmGC.load("wasm-gc/trident.wasm", {
   stackDeobfuscator: { enabled: new URLSearchParams(location.search).has("debug") },
   installImports(o) {
     if (o.teavmConsole) {
@@ -45,6 +42,7 @@ status.pageStartAt = performance.now();
     }
   }
   });
+  const [, teavm] = await Promise.all([packReady, teavmReady]);
   window.__tridentTeavm = teavm;
   status.wasmReadyAt = performance.now();
   teavm.exports.main([]);
@@ -73,10 +71,10 @@ status.pageStartAt = performance.now();
     requestAnimationFrame(tick);
   }
   requestAnimationFrame(tick);
-  })().catch(error => {
-    status.error = String(error);
-    console.error(error);
-  });
+})().catch(error => {
+  status.error = String(error);
+  console.error(error);
+});
 </script>
 </body>
 </html>
