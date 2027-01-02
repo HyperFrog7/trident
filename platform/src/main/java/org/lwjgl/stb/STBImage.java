@@ -164,6 +164,21 @@ public class STBImage {
         if (produced < raw.length) {
             throw new IllegalArgumentException("short PNG image data: " + produced + "/" + raw.length);
         }
+        if (bitDepth == 8 && desiredChannels == 4
+                && (colorType == 0 || colorType == 2 || colorType == 3 || colorType == 4 || colorType == 6)) {
+            ByteBuffer decoded = decode8ToRgba(raw, width, height, bytesPerRow, channels, colorType, palette,
+                transparency);
+            if (x != null && x.capacity() > 0) {
+                x.put(0, width);
+            }
+            if (y != null && y.capacity() > 0) {
+                y.put(0, height);
+            }
+            if (channelsInFile != null && channelsInFile.capacity() > 0) {
+                channelsInFile.put(0, channels);
+            }
+            return decoded;
+        }
         byte[] pixels = new byte[height * bytesPerRow];
         int srcRow = 0;
         for (int row = 0; row < height; row++) {
@@ -329,6 +344,197 @@ public class STBImage {
         }
         output.limit(width * height * desiredChannels);
         return output;
+    }
+
+    private static ByteBuffer decode8ToRgba(final byte[] raw, final int width, final int height,
+            final int bytesPerRow, final int channels, final int colorType, final byte[] palette,
+            final byte[] transparency) {
+        final int rowBytes = width * 4;
+        final int total = rowBytes * height;
+        final byte[] output = new byte[total];
+        final int filterStride = channels;
+        if (colorType == 6) {
+            for (int row = 0; row < height; row++) {
+                int src = row * (bytesPerRow + 1);
+                int dst = row * rowBytes;
+                unfilterRow(raw, src + 1, raw[src] & 0xff, filterStride, output, dst,
+                    row > 0 ? output : null, dst - rowBytes, bytesPerRow);
+            }
+        } else {
+            byte[] previous = new byte[bytesPerRow];
+            byte[] current = new byte[bytesPerRow];
+            boolean hasPrevious = false;
+            for (int row = 0; row < height; row++) {
+                int src = row * (bytesPerRow + 1);
+                unfilterRow(raw, src + 1, raw[src] & 0xff, filterStride, current, 0,
+                    hasPrevious ? previous : null, 0, bytesPerRow);
+                int out = row * rowBytes;
+                if (colorType == 2) {
+                    expandRgb(current, output, out, width, transparency);
+                } else if (colorType == 4) {
+                    expandGrayAlpha(current, output, out, width);
+                } else if (colorType == 0) {
+                    expandGray(current, output, out, width, transparency);
+                } else {
+                    expandPalette(current, output, out, width, palette, transparency);
+                }
+                byte[] swap = previous;
+                previous = current;
+                current = swap;
+                hasPrevious = true;
+            }
+        }
+        ByteBuffer result = MemoryUtil.memAlloc(total);
+        result.put(output, 0, total);
+        result.position(0);
+        result.limit(total);
+        return result;
+    }
+
+    private static void unfilterRow(final byte[] raw, final int src, final int filter, final int stride,
+            final byte[] dst, final int dstOffset, final byte[] previous, final int prevOffset, final int length) {
+        switch (filter) {
+            case 0 -> System.arraycopy(raw, src, dst, dstOffset, length);
+            case 1 -> {
+                int first = Math.min(stride, length);
+                for (int i = 0; i < first; i++) {
+                    dst[dstOffset + i] = raw[src + i];
+                }
+                for (int i = first; i < length; i++) {
+                    dst[dstOffset + i] = (byte) ((raw[src + i] & 0xff) + (dst[dstOffset + i - stride] & 0xff));
+                }
+            }
+            case 2 -> {
+                if (previous == null) {
+                    System.arraycopy(raw, src, dst, dstOffset, length);
+                } else {
+                    for (int i = 0; i < length; i++) {
+                        dst[dstOffset + i] = (byte) ((raw[src + i] & 0xff) + (previous[prevOffset + i] & 0xff));
+                    }
+                }
+            }
+            case 3 -> {
+                int first = Math.min(stride, length);
+                if (previous == null) {
+                    for (int i = 0; i < first; i++) {
+                        dst[dstOffset + i] = raw[src + i];
+                    }
+                    for (int i = first; i < length; i++) {
+                        dst[dstOffset + i] = (byte) ((raw[src + i] & 0xff)
+                            + ((dst[dstOffset + i - stride] & 0xff) >>> 1));
+                    }
+                } else {
+                    for (int i = 0; i < first; i++) {
+                        dst[dstOffset + i] = (byte) ((raw[src + i] & 0xff)
+                            + ((previous[prevOffset + i] & 0xff) >>> 1));
+                    }
+                    for (int i = first; i < length; i++) {
+                        int left = dst[dstOffset + i - stride] & 0xff;
+                        int up = previous[prevOffset + i] & 0xff;
+                        dst[dstOffset + i] = (byte) ((raw[src + i] & 0xff) + ((left + up) >>> 1));
+                    }
+                }
+            }
+            case 4 -> {
+                int first = Math.min(stride, length);
+                if (previous == null) {
+                    for (int i = 0; i < first; i++) {
+                        dst[dstOffset + i] = raw[src + i];
+                    }
+                    for (int i = first; i < length; i++) {
+                        dst[dstOffset + i] = (byte) ((raw[src + i] & 0xff)
+                            + (dst[dstOffset + i - stride] & 0xff));
+                    }
+                } else {
+                    for (int i = 0; i < first; i++) {
+                        dst[dstOffset + i] = (byte) ((raw[src + i] & 0xff)
+                            + (previous[prevOffset + i] & 0xff));
+                    }
+                    for (int i = first; i < length; i++) {
+                        int left = dst[dstOffset + i - stride] & 0xff;
+                        int up = previous[prevOffset + i] & 0xff;
+                        int upLeft = previous[prevOffset + i - stride] & 0xff;
+                        dst[dstOffset + i] = (byte) ((raw[src + i] & 0xff) + paeth(left, up, upLeft));
+                    }
+                }
+            }
+            default -> throw new IllegalArgumentException("bad PNG filter " + filter);
+        }
+    }
+
+    private static void expandRgb(final byte[] row, final byte[] output, final int offset, final int width,
+            final byte[] transparency) {
+        if (transparency != null && transparency.length >= 6) {
+            int kr = ((transparency[0] & 0xff) << 8) | (transparency[1] & 0xff);
+            int kg = ((transparency[2] & 0xff) << 8) | (transparency[3] & 0xff);
+            int kb = ((transparency[4] & 0xff) << 8) | (transparency[5] & 0xff);
+            for (int col = 0, src = 0, dst = offset; col < width; col++, src += 3, dst += 4) {
+                int r = row[src] & 0xff;
+                int g = row[src + 1] & 0xff;
+                int b = row[src + 2] & 0xff;
+                output[dst] = (byte) r;
+                output[dst + 1] = (byte) g;
+                output[dst + 2] = (byte) b;
+                output[dst + 3] = (byte) (r == kr && g == kg && b == kb ? 0 : 255);
+            }
+        } else {
+            for (int col = 0, src = 0, dst = offset; col < width; col++, src += 3, dst += 4) {
+                output[dst] = row[src];
+                output[dst + 1] = row[src + 1];
+                output[dst + 2] = row[src + 2];
+                output[dst + 3] = (byte) 255;
+            }
+        }
+    }
+
+    private static void expandGrayAlpha(final byte[] row, final byte[] output, final int offset, final int width) {
+        for (int col = 0, src = 0, dst = offset; col < width; col++, src += 2, dst += 4) {
+            byte gray = row[src];
+            output[dst] = gray;
+            output[dst + 1] = gray;
+            output[dst + 2] = gray;
+            output[dst + 3] = row[src + 1];
+        }
+    }
+
+    private static void expandGray(final byte[] row, final byte[] output, final int offset, final int width,
+            final byte[] transparency) {
+        if (transparency != null && transparency.length >= 2) {
+            int key = ((transparency[0] & 0xff) << 8) | (transparency[1] & 0xff);
+            for (int col = 0, dst = offset; col < width; col++, dst += 4) {
+                int gray = row[col] & 0xff;
+                output[dst] = (byte) gray;
+                output[dst + 1] = (byte) gray;
+                output[dst + 2] = (byte) gray;
+                output[dst + 3] = (byte) (gray == key ? 0 : 255);
+            }
+        } else {
+            for (int col = 0, dst = offset; col < width; col++, dst += 4) {
+                byte gray = row[col];
+                output[dst] = gray;
+                output[dst + 1] = gray;
+                output[dst + 2] = gray;
+                output[dst + 3] = (byte) 255;
+            }
+        }
+    }
+
+    private static void expandPalette(final byte[] row, final byte[] output, final int offset, final int width,
+            final byte[] palette, final byte[] transparency) {
+        for (int col = 0, dst = offset; col < width; col++, dst += 4) {
+            int index = row[col] & 0xff;
+            if (index * 3 + 2 < palette.length) {
+                output[dst] = palette[index * 3];
+                output[dst + 1] = palette[index * 3 + 1];
+                output[dst + 2] = palette[index * 3 + 2];
+            } else {
+                output[dst] = 0;
+                output[dst + 1] = 0;
+                output[dst + 2] = 0;
+            }
+            output[dst + 3] = (byte) (transparency != null && index < transparency.length
+                ? transparency[index] & 0xff : 255);
+        }
     }
 
     private static int dataAt(final byte[] b, final int i) {
