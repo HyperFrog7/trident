@@ -608,7 +608,25 @@ final class WebGlRenderPass implements RenderPass {
     }
 
     private void bindTexelBuffer(final WebGlPipeline.UniformBinding binding, final Object value) {
-        throw new UnsupportedOperationException("WebGL2 backend does not yet emulate texel buffers (uniform binding " + binding.binding + ")");
+        if (!(value instanceof GpuBufferSlice slice)) {
+            throw new IllegalArgumentException("Texel buffer uniform " + binding.name + " requires a GpuBufferSlice");
+        }
+        if (binding.format == null) {
+            throw new IllegalArgumentException("Texel buffer uniform " + binding.name + " has no format");
+        }
+        if (!(slice.buffer() instanceof WebGlBuffer buffer)) {
+            throw new IllegalArgumentException("Texel buffer uniform " + binding.name + " was not created by the WebGL2 device");
+        }
+        if (slice.offset() != 0 || slice.length() != buffer.size()) {
+            throw new IllegalArgumentException("Texel buffer uniform " + binding.name + " must bind the whole buffer");
+        }
+        buffer.checkUsable();
+        WebGlTexelBuffer texel = buffer.texelTexture(binding.format);
+        texel.update();
+        int unit = binding.unit;
+        device.gl.activeTexture(GlConst.TEXTURE0 + unit);
+        device.gl.bindTexture(GlConst.TEXTURE_2D, texel.handle);
+        device.gl.bindSampler(unit, null);
     }
 
     void finish() {

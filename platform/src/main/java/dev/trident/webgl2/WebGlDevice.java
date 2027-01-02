@@ -81,8 +81,11 @@ final class WebGlDevice implements GpuDevice {
         String renderer = safeParameterString(0x1F01, "WebGL2");
         String vendor = safeParameterString(0x1F00, "unknown");
         String version = safeParameterString(0x1F02, "WebGL 2.0");
+        // Buffer samplers are emulated as a 1024 wide 2D texture (see GlslEsRewriter),
+        // so cap texel buffers to what one such texture can hold.
+        int maxTexelBufferElements = GlslEsRewriter.BUFFER_SAMPLER_WIDTH * Math.min(maxTextureSize, 1024);
         DeviceLimits limits = new DeviceLimits(maxAnisotropy, minUniformAlignment, maxTextureSize,
-            512L * 1024L * 1024L, 0, 0, 0);
+            512L * 1024L * 1024L, 0, 0, maxTexelBufferElements);
         DeviceFeatures features = new DeviceFeatures(false, false, false, false, false, false, false, false, false);
         HintsAndWorkarounds hints = new HintsAndWorkarounds(false, false, false, false);
         this.info = new DeviceInfo(renderer, vendor, version, false, "WebGL2", 1.0F, limits, features, Set.of(), hints,

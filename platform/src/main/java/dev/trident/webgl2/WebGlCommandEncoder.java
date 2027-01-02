@@ -169,6 +169,7 @@ final class WebGlCommandEncoder implements CommandEncoder {
         }
         device.gl.bindBuffer(buffer.target, buffer.handle);
         device.gl.bufferSubData(buffer.target, (int) destination.offset(), GlBuffers.view(data));
+        buffer.markDirty(destination.offset(), data.remaining());
     }
 
     @Override
@@ -185,6 +186,7 @@ final class WebGlCommandEncoder implements CommandEncoder {
         device.gl.bindBuffer(GlConst.COPY_WRITE_BUFFER, targetBuffer.handle);
         device.gl.copyBufferSubData(GlConst.COPY_READ_BUFFER, GlConst.COPY_WRITE_BUFFER, (int) source.offset(),
             (int) target.offset(), (int) source.length());
+        targetBuffer.markDirty(target.offset(), source.length());
         device.gl.bindBuffer(GlConst.COPY_READ_BUFFER, null);
         device.gl.bindBuffer(GlConst.COPY_WRITE_BUFFER, null);
     }

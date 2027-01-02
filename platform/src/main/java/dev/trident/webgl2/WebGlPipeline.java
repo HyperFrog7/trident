@@ -35,14 +35,16 @@ final class WebGlPipeline implements CompiledRenderPipeline {
         final int binding;
         final int blockIndex;
         final int unit;
+        final @Nullable GpuFormat format;
 
         UniformBinding(final String name, final UniformKind kind, final int binding, final int blockIndex,
-            final int unit) {
+            final int unit, final @Nullable GpuFormat format) {
             this.name = name;
             this.kind = kind;
             this.binding = binding;
             this.blockIndex = blockIndex;
             this.unit = unit;
+            this.format = format;
         }
     }
 
@@ -221,14 +223,14 @@ final class WebGlPipeline implements CompiledRenderPipeline {
                     case UNIFORM_BUFFER -> {
                         int blockIndex = device.gl.getUniformBlockIndex(program, uniform.name());
                         if (blockIndex == -1 || blockIndex == 0xFFFFFFFF) {
-                            binding = new UniformBinding(uniform.name(), UniformKind.UBO, index, -1, -1);
+                            binding = new UniformBinding(uniform.name(), UniformKind.UBO, index, -1, -1, uniform.gpuFormat());
                         } else {
                             if (index >= device.maxUniformBufferBindings) {
                                 throw new ShaderCompileException("Uniform buffer binding " + index + " exceeds device limit "
                                     + device.maxUniformBufferBindings);
                             }
                             device.gl.uniformBlockBinding(program, blockIndex, index);
-                            binding = new UniformBinding(uniform.name(), UniformKind.UBO, index, blockIndex, -1);
+                            binding = new UniformBinding(uniform.name(), UniformKind.UBO, index, blockIndex, -1, uniform.gpuFormat());
                         }
                     }
                     case COMBINED_IMAGE_SAMPLER, INPUT_ATTACHMENT, TEXEL_BUFFER -> {
@@ -237,7 +239,7 @@ final class WebGlPipeline implements CompiledRenderPipeline {
                             binding = new UniformBinding(uniform.name(),
                                 uniform.type() == UniformType.INPUT_ATTACHMENT ? UniformKind.INPUT_ATTACHMENT
                                     : uniform.type() == UniformType.TEXEL_BUFFER ? UniformKind.TEXEL_BUFFER : UniformKind.SAMPLER,
-                                index, -1, -1);
+                                index, -1, -1, uniform.gpuFormat());
                         } else {
                             int unit = nextSamplerUnit++;
                             if (unit >= device.maxCombinedTextureUnits) {
@@ -248,7 +250,7 @@ final class WebGlPipeline implements CompiledRenderPipeline {
                             binding = new UniformBinding(uniform.name(),
                                 uniform.type() == UniformType.INPUT_ATTACHMENT ? UniformKind.INPUT_ATTACHMENT
                                     : uniform.type() == UniformType.TEXEL_BUFFER ? UniformKind.TEXEL_BUFFER : UniformKind.SAMPLER,
-                                index, -1, unit);
+                                index, -1, unit, uniform.gpuFormat());
                         }
                     }
                     default -> throw new ShaderCompileException("Unhandled uniform type " + uniform.type());

@@ -1,9 +1,12 @@
 package dev.trident.webgl2;
 
+import com.mojang.renderpearl.api.GpuFormat;
 import com.mojang.renderpearl.api.buffers.GpuBuffer;
 import com.mojang.renderpearl.api.buffers.GpuBufferSlice;
 import java.nio.ByteBuffer;
 import java.nio.ByteOrder;
+import java.util.ArrayList;
+import java.util.List;
 import java.util.function.Supplier;
 import org.jspecify.annotations.Nullable;
 import org.teavm.jso.typedarrays.Uint8Array;
@@ -19,6 +22,7 @@ final class WebGlBuffer implements GpuBuffer {
     int serial;
     private boolean closed;
     private int mappingRefCount;
+    private final List<WebGlTexelBuffer> texelViews = new ArrayList<>();
 
     WebGlBuffer(final WebGlDevice device, final @Nullable Supplier<String> label, final int usage, final long size,
         final WebGLBuffer handle) {
@@ -30,6 +34,10 @@ final class WebGlBuffer implements GpuBuffer {
         this.target = (usage & GpuBuffer.USAGE_INDEX) != 0 && (usage & GpuBuffer.USAGE_VERTEX) == 0
             ? GlConst.ELEMENT_ARRAY_BUFFER
             : GlConst.ARRAY_BUFFER;
+    }
+
+    String label() {
+        return label;
     }
 
     long byteSize() {
@@ -65,6 +73,26 @@ final class WebGlBuffer implements GpuBuffer {
         if (mappingRefCount != 0 && (usage & GpuBuffer.USAGE_MAP_WRITE) == 0) {
             throw new IllegalStateException("Attempt to use buffer '" + label + "' while mapped");
         }
+    }
+
+    void markDirty(final long offset, final long length) {
+        if (length <= 0) {
+            return;
+        }
+        for (WebGlTexelBuffer view : texelViews) {
+            view.markDirty(offset, length);
+        }
+    }
+
+    WebGlTexelBuffer texelTexture(final GpuFormat format) {
+        for (WebGlTexelBuffer view : texelViews) {
+            if (view.format == format) {
+                return view;
+            }
+        }
+        WebGlTexelBuffer view = new WebGlTexelBuffer(this, format);
+        texelViews.add(view);
+        return view;
     }
 
     @Override
@@ -104,6 +132,7 @@ final class WebGlBuffer implements GpuBuffer {
             if (write) {
                 device.gl.bindBuffer(target, handle);
                 device.gl.bufferSubData(target, (int) offset, GlBuffers.fullView(data));
+                markDirty(offset, length);
             }
         });
     }
@@ -112,6 +141,10 @@ final class WebGlBuffer implements GpuBuffer {
     public void close() {
         if (!closed) {
             closed = true;
+            for (WebGlTexelBuffer view : texelViews) {
+                view.close();
+            }
+            texelViews.clear();
             device.gl.deleteBuffer(handle);
         }
     }
