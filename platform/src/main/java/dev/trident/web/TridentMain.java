@@ -78,6 +78,7 @@ public final class TridentMain {
                 // The browser has no persisted options file, so skip the first-run
                 // accessibility setup and land on the title screen.
                 minecraft.options.onboardAccessibility = false;
+                applyQueryOptions(minecraft);
                 Js.log("Minecraft constructed");
                 setStatus("diagnostic", "client-constructed");
                 minecraft.run();
@@ -90,6 +91,29 @@ public final class TridentMain {
         clientThread.setDaemon(true);
         clientThread.start();
         setStatus("diagnostic", "client-loop");
+    }
+
+    private static void applyQueryOptions(final Minecraft minecraft) {
+        String renderDistance = Js.queryParam("rd");
+        if (renderDistance != null) {
+            try {
+                int value = Integer.parseInt(renderDistance);
+                if (value >= 2 && value <= 32) {
+                    minecraft.options.renderDistance().set(value);
+                }
+            } catch (NumberFormatException ignored) {
+            }
+        }
+        String simulationDistance = Js.queryParam("sd");
+        if (simulationDistance != null) {
+            try {
+                int value = Integer.parseInt(simulationDistance);
+                if (value >= 5 && value <= 32) {
+                    minecraft.options.simulationDistance().set(value);
+                }
+            } catch (NumberFormatException ignored) {
+            }
+        }
     }
 
     private static void frame(double timeSeconds) {
@@ -166,12 +190,20 @@ public final class TridentMain {
             return;
         }
         Js.setNumber(Js.global(), "__tridentFrameTime", timeSeconds);
-        if (!titleReady && minecraft != null && minecraft.gui.screen() instanceof TitleScreen) {
+        if (minecraft == null) {
+            return;
+        }
+        JSObject status = Js.call(Js.global(), "getTridentStatus");
+        if (!titleReady && minecraft.gui.screen() instanceof TitleScreen) {
             titleReady = true;
-            JSObject status = Js.call(Js.global(), "getTridentStatus");
             Js.set(status, "titleReady", "true");
             Js.setNumber(status, "titleReadyAt", Js.now());
             Js.log("title screen ready");
+        }
+        if (minecraft.level != null && minecraft.gui.screen() == null && !"true".equals(Js.getString(status, "worldReady"))) {
+            Js.set(status, "worldReady", "true");
+            Js.setNumber(status, "worldReadyAt", Js.now());
+            Js.log("world ready");
         }
     }
 }

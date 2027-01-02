@@ -25,6 +25,9 @@ public final class Js {
     @JSBody(params = { "id" }, script = "return document.getElementById(id);")
     public static native JSObject elementById(String id);
 
+    @JSBody(params = { "name" }, script = "return new URLSearchParams(globalThis.location.search).get(name);")
+    public static native String queryParam(String name);
+
     @JSBody(params = { "tag" }, script = "return document.createElement(tag);")
     public static native JSObject createElement(String tag);
 
@@ -45,6 +48,9 @@ public final class Js {
 
     @JSBody(params = { "object", "property" }, script = "return object[property];")
     public static native double getNumber(JSObject object, String property);
+
+    @JSBody(params = { "object", "property" }, script = "return object[property];")
+    public static native String getString(JSObject object, String property);
 
     @JSBody(params = { "object", "method" }, script = "return object[method]();")
     public static native JSObject call(JSObject object, String method);

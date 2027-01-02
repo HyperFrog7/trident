@@ -68,6 +68,7 @@ import java.util.UUID;
 import java.util.concurrent.CompletableFuture;
 import java.util.concurrent.CompletionStage;
 import java.util.concurrent.TimeUnit;
+import java.util.concurrent.locks.LockSupport;
 import java.util.function.Consumer;
 import net.minecraft.ChatFormatting;
 import net.minecraft.CrashReport;
@@ -921,6 +922,9 @@ public class Minecraft extends ReentrantBlockableEventLoop<Runnable> implements 
                }
 
                this.finishProfilers(shouldCollectFrameProfile, tickProfiler);
+               // TeaVM runs the client and integrated server as fibers on one
+               // browser thread, so yield the frame back to the event loop.
+               LockSupport.parkNanos(1_000_000L);
             } catch (OutOfMemoryError e) {
                if (oomRecovery) {
                   throw e;
