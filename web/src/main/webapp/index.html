@@ -54,11 +54,16 @@ status.pageStartAt = performance.now();
   }
   status.ready = true;
   status.readyAt = performance.now();
+  let deferredPackStarted = false;
   function tick(ms) {
     if (status.firstFrameAt === undefined) {
       status.firstFrameAt = performance.now();
     }
     teavm.exports.tridentFrame(ms / 1000);
+    if (!deferredPackStarted && status.titleReady === "true") {
+      deferredPackStarted = true;
+      window.tridentPackLoadDeferred();
+    }
     if (teavm.exports.takeClipboardWrite) {
       const pending = teavm.exports.takeClipboardWrite();
       if (pending && navigator.clipboard && navigator.clipboard.writeText) {

@@ -66,6 +66,35 @@
   }
 
   function install(bridge, canvasProvider) {
+    // The data pack loads in the background once the title screen is usable.
+    // Hold input for that short window, then replay it in order so a click
+    // right at title-ready still lands on the screen the player saw.
+    const directBridge = bridge;
+    const pending = [];
+    bridge = new Proxy(directBridge, {
+      get(target, property) {
+        const value = target[property];
+        if (typeof value !== "function") return value;
+        return function (...args) {
+          const status = window.__tridentStatus;
+          if (window.__tridentPackDeferredReady !== true && status && status.titleReady === "true") {
+            if (pending.length < 4096) pending.push([value, target, args]);
+            return undefined;
+          }
+          return value.apply(target, args);
+        };
+      }
+    });
+    function flushPending() {
+      while (pending.length) {
+        const [value, target, args] = pending.shift();
+        try { value.apply(target, args); } catch (error) { console.error(error); }
+      }
+    }
+    window.addEventListener("trident-pack-settled", () => {
+      window.__tridentPackDeferredReady = true;
+      flushPending();
+    });
     let lastX = 0, lastY = 0;
     let locked = false;
     window.addEventListener("keydown", event => {
