@@ -585,10 +585,10 @@ final class WebGlRenderPass implements RenderPass {
             throw new IllegalArgumentException("Texture uniform binding " + binding.binding + " has invalid value " + value);
         }
         int unit = binding.unit;
-        WebGlTexture texture = view.webGlTexture();
-        if (texture.isClosed()) {
-            throw new IllegalStateException("Texture '" + texture.getLabel() + "' is closed");
+        if (view.isClosed()) {
+            throw new IllegalStateException("Texture view '" + view.webGlTexture().getLabel() + "' is closed");
         }
+        WebGlTexture texture = view.webGlTexture();
         device.gl.activeTexture(GlConst.TEXTURE0 + unit);
         if (texture.cubemap) {
             device.gl.bindTexture(GlConst.TEXTURE_CUBE_MAP, texture.handle);

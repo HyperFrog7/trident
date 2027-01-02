@@ -17,6 +17,8 @@ final class WebGlTexture implements GpuTexture {
     final boolean cubemap;
     int serial;
     private boolean closed;
+    private boolean destroyed;
+    private int views;
 
     WebGlTexture(final WebGlDevice device, final int usage, final String label, final GpuFormat format, final int width,
         final int height, final int depthOrLayers, final int mipLevels, final WebGLTexture handle) {
@@ -72,11 +74,31 @@ final class WebGlTexture implements GpuTexture {
         return closed;
     }
 
+    void addView() {
+        views++;
+    }
+
+    void removeView() {
+        views--;
+        if (closed && views <= 0) {
+            destroy();
+        }
+    }
+
+    private void destroy() {
+        if (!destroyed) {
+            destroyed = true;
+            device.gl.deleteTexture(handle);
+        }
+    }
+
     @Override
     public void close() {
         if (!closed) {
             closed = true;
-            device.gl.deleteTexture(handle);
+            if (views <= 0) {
+                destroy();
+            }
         }
     }
 }

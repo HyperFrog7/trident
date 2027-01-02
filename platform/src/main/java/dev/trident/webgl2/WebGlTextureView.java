@@ -14,6 +14,7 @@ final class WebGlTextureView implements GpuTextureView {
         this.texture = texture;
         this.baseMipLevel = baseMipLevel;
         this.mipLevels = mipLevels;
+        texture.addView();
     }
 
     @Override
@@ -52,6 +53,9 @@ final class WebGlTextureView implements GpuTextureView {
 
     @Override
     public void close() {
-        closed = true;
+        if (!closed) {
+            closed = true;
+            texture.removeView();
+        }
     }
 }

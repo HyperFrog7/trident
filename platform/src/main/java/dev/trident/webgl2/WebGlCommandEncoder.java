@@ -182,13 +182,31 @@ final class WebGlCommandEncoder implements CommandEncoder {
         WebGlBuffer targetBuffer = (WebGlBuffer) target.buffer();
         sourceBuffer.checkUsable();
         targetBuffer.checkUsable();
-        device.gl.bindBuffer(GlConst.COPY_READ_BUFFER, sourceBuffer.handle);
-        device.gl.bindBuffer(GlConst.COPY_WRITE_BUFFER, targetBuffer.handle);
-        device.gl.copyBufferSubData(GlConst.COPY_READ_BUFFER, GlConst.COPY_WRITE_BUFFER, (int) source.offset(),
-            (int) target.offset(), (int) source.length());
-        targetBuffer.markDirty(target.offset(), source.length());
-        device.gl.bindBuffer(GlConst.COPY_READ_BUFFER, null);
-        device.gl.bindBuffer(GlConst.COPY_WRITE_BUFFER, null);
+        long sourceOffset = source.offset();
+        long targetOffset = target.offset();
+        long length = source.length();
+        if (sourceOffset < 0 || targetOffset < 0 || length > Integer.MAX_VALUE
+                || sourceOffset + length > sourceBuffer.size() || targetOffset + length > targetBuffer.size()) {
+            throw new IllegalArgumentException("Buffer copy range out of bounds");
+        }
+        // WebGL2 classifies a buffer as element or non-element on first bind and
+        // forbids copyBufferSubData across the two classes, so index uploads go
+        // through the CPU read/write path instead.
+        if (sourceBuffer.target == GlConst.ELEMENT_ARRAY_BUFFER || targetBuffer.target == GlConst.ELEMENT_ARRAY_BUFFER) {
+            Uint8Array bytes = Uint8Array.create((int) length);
+            device.gl.bindBuffer(sourceBuffer.target, sourceBuffer.handle);
+            device.gl.getBufferSubData(sourceBuffer.target, (int) sourceOffset, bytes);
+            device.gl.bindBuffer(targetBuffer.target, targetBuffer.handle);
+            device.gl.bufferSubData(targetBuffer.target, (int) targetOffset, bytes);
+        } else {
+            device.gl.bindBuffer(GlConst.COPY_READ_BUFFER, sourceBuffer.handle);
+            device.gl.bindBuffer(GlConst.COPY_WRITE_BUFFER, targetBuffer.handle);
+            device.gl.copyBufferSubData(GlConst.COPY_READ_BUFFER, GlConst.COPY_WRITE_BUFFER, (int) sourceOffset,
+                (int) targetOffset, (int) length);
+            device.gl.bindBuffer(GlConst.COPY_READ_BUFFER, null);
+            device.gl.bindBuffer(GlConst.COPY_WRITE_BUFFER, null);
+        }
+        targetBuffer.markDirty(targetOffset, length);
     }
 
     @Override

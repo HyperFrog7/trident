@@ -32,8 +32,14 @@ window.getTridentStatus = () => status;
   stackDeobfuscator: { enabled: new URLSearchParams(location.search).has("debug") },
   installImports(o) {
     if (o.teavmConsole) {
-      o.teavmConsole.putcharStdout = c => console.log(String.fromCharCode(c));
-      o.teavmConsole.putcharStderr = c => console.error(String.fromCharCode(c));
+      let out = "";
+      let err = "";
+      o.teavmConsole.putcharStdout = c => {
+        if (c === 10) { console.log(out); out = ""; } else { out += String.fromCharCode(c); }
+      };
+      o.teavmConsole.putcharStderr = c => {
+        if (c === 10) { console.error(err); err = ""; } else { err += String.fromCharCode(c); }
+      };
     }
   }
   });
