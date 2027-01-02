@@ -24,6 +24,7 @@ public final class TridentMain {
     private static boolean ready;
     private static boolean titleReady;
     private static Minecraft minecraft;
+    private static double lastFrameSeconds = -1.0;
 
     private TridentMain() {
     }
@@ -166,6 +167,10 @@ public final class TridentMain {
             return;
         }
         Js.setNumber(Js.global(), "__tridentFrameTime", timeSeconds);
+        if (lastFrameSeconds >= 0.0 && timeSeconds - lastFrameSeconds > 1.0) {
+            Js.log("TRIDENT-DEBUG frame gap " + (timeSeconds - lastFrameSeconds));
+        }
+        lastFrameSeconds = timeSeconds;
         if (!titleReady && minecraft != null && minecraft.gui.screen() instanceof TitleScreen) {
             titleReady = true;
             JSObject status = Js.call(Js.global(), "getTridentStatus");

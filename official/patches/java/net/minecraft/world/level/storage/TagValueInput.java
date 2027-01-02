@@ -260,7 +260,11 @@ public class TagValueInput implements ValueInput {
 
       @Override
       public Stream<ValueInput> stream() {
-         return Streams.mapWithIndex(this.list.stream(), (value, index) -> this.wrapChild((int)index, value));
+         System.out.println("TRIDENT-DEBUG CompoundListWrapper.stream size=" + this.list.size() + " firstNull=" + (this.list.isEmpty() ? "empty" : String.valueOf(this.list.get(0) == null)));
+         return Streams.mapWithIndex(this.list.stream(), (value, index) -> {
+            if (index < 4) System.out.println("TRIDENT-DEBUG mapWithIndex index=" + index + " null=" + (value == null));
+            return this.wrapChild((int)index, value);
+         });
       }
 
       @Override

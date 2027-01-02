@@ -13,7 +13,14 @@ public final class BrowserYield {
     private BrowserYield() {
     }
 
+    private static long lastLog;
+
     public static void yieldNow() {
+        long now = System.currentTimeMillis();
+        if (now - lastLog >= 1000L) {
+            lastLog = now;
+            System.out.println("TRIDENT-DEBUG yield " + now);
+        }
         yieldAsync();
     }
 
