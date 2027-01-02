@@ -6,6 +6,7 @@ import com.mojang.logging.LogUtils;
 import com.mojang.serialization.Codec;
 import com.mojang.serialization.DataResult;
 import com.mojang.serialization.codecs.RecordCodecBuilder;
+import java.util.HashMap;
 import java.util.IdentityHashMap;
 import java.util.Iterator;
 import java.util.List;
@@ -85,10 +86,11 @@ public record BlockStateModelDispatcher(
          final Supplier<String> source,
          final BiConsumer<BlockState, BlockStateModel.UnbakedRoot> output
       ) {
+         Map<BlockStateModel.Unbaked, BlockStateModel.UnbakedRoot> wrappers = new HashMap<>();
          this.models.forEach((selectorString, model) -> {
             try {
                Predicate<StateHolder<Block, BlockState>> selector = VariantSelector.predicate(stateDefinition, selectorString);
-               BlockStateModel.UnbakedRoot wrapper = model.asRoot();
+               BlockStateModel.UnbakedRoot wrapper = wrappers.computeIfAbsent(model, BlockStateModel.Unbaked::asRoot);
                Iterator i$ = stateDefinition.getPossibleStates().iterator();
 
                while (i$.hasNext()) {
