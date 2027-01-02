@@ -3,7 +3,7 @@ import org.teavm.gradle.api.OptimizationLevel
 val forkDir = providers.gradleProperty("teavmForkDir")
 	.orElse(rootDir.resolve("third_party/teavm").absolutePath)
 	.get()
-val forkVersion = "0.13.1-trident.38"
+val forkVersion = "0.13.1-trident.40"
 
 // TeaVM's wasm-gc compact mode drops per-override virtual table caller thunks and
 // shares receiver types; the stock Gradle plugin has no property for it yet.
@@ -32,8 +32,9 @@ buildscript {
 		mavenCentral()
 	}
 	dependencies {
-		classpath(files("$forkDir/teavm-core-0.13.1-trident.38.jar"))
-		classpath(files("$forkDir/teavm-jso-impl-0.13.1-trident.38.jar"))
+		classpath(files("$forkDir/teavm-core-0.13.1-trident.40.jar"))
+		classpath(files("$forkDir/teavm-tooling-0.13.1-trident.40.jar"))
+		classpath(files("$forkDir/teavm-jso-impl-0.13.1-trident.40.jar"))
 		classpath("org.teavm:teavm-core:0.13.1")
 		classpath("org.teavm:teavm-jso-impl:0.13.1")
 	}
