@@ -38,8 +38,8 @@ build by `stageOfficialJava`.
 ## TeaVM fork and web runtime
 
 TeaVM is built from our reviewed fork at `HyperFrog7/trident-teavm`
-(`teavm-0.13.1-trident.36`). The release jars are checked against
-`third_party/teavm/manifest.json` by:
+(`teavm-0.13.1-trident.40`). The release jar set, including the tooling jar the
+Gradle plugin loads, is checked against `third_party/teavm/manifest.json` by:
 
 ```sh
 npm run fetch:teavm
@@ -49,17 +49,24 @@ The web target boots the official 26.4.1 client through TeaVM wasm-gc and
 WebGL2, renders the title screen, creates a singleplayer world, renders terrain,
 HUD and inventory, and accepts keyboard, mouse and wheel input. The current
 working milestone is recorded in `docs/phase-0/vanilla-baseline.md` and tagged
-`bare-vanilla-26.4.1`.
+`bare-vanilla-26.4.1`. Optimization changes and local measurements are in
+`docs/phase-0/optimization-notes.md`.
 
 ```sh
 npm run build:web
 ```
 
-`web/build/web/` holds `index.html`, `trident-input.js`, `trident-pack.js` and
-`wasm-gc/trident.wasm`. Full wasm builds run in GitHub Actions
-(`client-probe.yml`) because the local 7 GB host cannot hold the compiler heap.
-The runtime is built with the Trident TeaVM jar overrides only; no Eaglercraft
-jars, sources or assets are used.
+`web/build/web/` holds `index.html`, `trident-input.js`, `trident-pack.js`,
+`trident-assets.pack.gz`, `trident-assets-data.pack.gz` and
+`wasm-gc/trident.wasm`. The title archive loads with the wasm module in
+parallel; the data archive starts after the title screen is usable. Web builds
+default to compact wasm-gc output with the TeaVM optimizer enabled on top of
+fast dependency analysis (`tridentCompact=true`, `tridentFastOptimize=true`,
+`teavm.fastGlobalAnalysis=true`, `tridentOptimization=BALANCED`). Full wasm
+builds run in GitHub Actions (`client-probe.yml`, 12 GB Gradle heap) because the
+local 7 GB host cannot hold the compiler heap. The runtime is built with the
+Trident TeaVM jar overrides only; no Eaglercraft jars, sources or assets are
+used.
 
 ## Phase 0
 
