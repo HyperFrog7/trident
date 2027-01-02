@@ -102,15 +102,23 @@ public class ModelManager implements PreparableReloadListener {
       final Executor reloadExecutor
    ) {
       ResourceManager manager = currentReload.resourceManager();
+      final long reloadT0 = System.nanoTime();
+      java.util.function.BiConsumer<String, Object> mark = (name, value) -> System.out.println("TRIDENT-PROFILE7 " + name + " " + value + " ms@" + (System.nanoTime() - reloadT0) / 1000000);
       CompletableFuture<EntityModelSet> entityModelSet = CompletableFuture.supplyAsync(EntityModelSet::vanilla, taskExecutor);
       CompletableFuture<Map<Identifier, UnbakedModel>> modelCache = loadBlockModels(manager, taskExecutor);
+      modelCache.whenComplete((v, e) -> mark.accept("modelCache", (System.nanoTime() - reloadT0) / 1000000));
       CompletableFuture<BlockStateModelLoader.LoadedModels> blockStateModels = BlockStateModelLoader.loadBlockStates(manager, taskExecutor);
+      blockStateModels.whenComplete((v, e) -> mark.accept("blockStateModels", (System.nanoTime() - reloadT0) / 1000000));
       CompletableFuture<Map<BlockState, BlockModel.Unbaked>> blockModelContents = CompletableFuture.supplyAsync(
          () -> BuiltInBlockModels.createBlockModels(this.blockColors), taskExecutor
       );
+      blockModelContents.whenComplete((v, e) -> mark.accept("blockModelContents", (System.nanoTime() - reloadT0) / 1000000));
       CompletableFuture<ClientItemInfoLoader.LoadedClientInfos> itemStackModels = ClientItemInfoLoader.scheduleLoad(manager, taskExecutor);
+      itemStackModels.whenComplete((v, e) -> mark.accept("itemStackModels", (System.nanoTime() - reloadT0) / 1000000));
+      entityModelSet.whenComplete((v, e) -> mark.accept("entityModelSet", (System.nanoTime() - reloadT0) / 1000000));
       CompletableFuture<ModelManager.ResolvedModels> modelDiscovery = CompletableFuture.allOf(modelCache, blockStateModels, itemStackModels)
          .thenApplyAsync(var3 -> discoverModelDependencies(modelCache.join(), blockStateModels.join(), itemStackModels.join()), taskExecutor);
+      modelDiscovery.whenComplete((v, e) -> mark.accept("discover", (System.nanoTime() - reloadT0) / 1000000));
       CompletableFuture<Object2IntMap<BlockState>> modelGroups = blockStateModels.thenApplyAsync(
          models -> buildModelGroups(this.blockColors, models), taskExecutor
       );
@@ -152,7 +160,10 @@ public class ModelManager implements PreparableReloadListener {
                   resolvedModels.models(),
                   resolvedModels.missing()
                );
-               return loadModels(blockAtlasSprites, itemAtlasSprites, bakery, blockModels.join(), groups, entityModelSet.join(), taskExecutor);
+               mark.accept("pre-loadModels", (System.nanoTime() - reloadT0) / 1000000);
+               CompletableFuture<ModelManager.ReloadState> lr = loadModels(blockAtlasSprites, itemAtlasSprites, bakery, blockModels.join(), groups, entityModelSet.join(), taskExecutor);
+               lr.whenComplete((v, e) -> mark.accept("loadModels", (System.nanoTime() - reloadT0) / 1000000));
+               return lr;
             },
             taskExecutor
          )
@@ -216,10 +227,14 @@ public class ModelManager implements PreparableReloadListener {
       final Executor taskExecutor
    ) {
       MaterialBaker materialBaker = new MaterialBaker(blockAtlas, itemAtlas);
+      long t0 = System.nanoTime();
       CompletableFuture<ModelBakery.BakingResult> bakedStateResults = bakery.bakeModels(materialBaker, taskExecutor);
+      bakedStateResults.whenComplete((v, e) -> System.out.println("TRIDENT-PROFILE7 loadModels.bakeModels " + (System.nanoTime() - t0) / 1000000 + " ms"));
+      long t1 = System.nanoTime();
       CompletableFuture<Map<BlockState, BlockModel>> bakedModelsFuture = bakedStateResults.thenCompose(
          bakingResult -> blockModels.bake(bakingResult::getBlockStateModel, bakingResult.missingModels().block(), taskExecutor)
       );
+      bakedModelsFuture.whenComplete((v, e) -> System.out.println("TRIDENT-PROFILE7 loadModels.blockModelsBake " + (System.nanoTime() - t1) / 1000000 + " ms"));
       return bakedStateResults.thenCombine(
          bakedModelsFuture,
          (bakingResult, bakedModels) -> {
