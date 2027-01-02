@@ -557,68 +557,61 @@ public class STBImage {
             throw new IllegalArgumentException("invalid raw panorama");
         }
         int pixels = width * height;
-        ByteBuffer output = MemoryUtil.memAlloc(pixels * desiredChannels);
-        if (desiredChannels == 4) {
-            for (int row = 0; row < height; row++) {
-                int src = 16 + row * (int) rowBytes;
-                int dst = row * width * 4;
-                if (row == 0) {
-                    for (int px = 0; px < width; px++, src += 3) {
-                        int di = px * 4;
-                        output.put(di, data[src]);
-                        output.put(di + 1, data[src + 1]);
-                        output.put(di + 2, data[src + 2]);
-                        output.put(di + 3, (byte) 255);
-                    }
-                } else {
-                    int prev = dst - width * 4;
-                    for (int px = 0; px < width; px++, src += 3) {
-                        int di = dst + px * 4;
-                        int pi = prev + px * 4;
-                        output.put(di, (byte) (data[src] + output.get(pi)));
-                        output.put(di + 1, (byte) (data[src + 1] + output.get(pi + 1)));
-                        output.put(di + 2, (byte) (data[src + 2] + output.get(pi + 2)));
-                        output.put(di + 3, (byte) 255);
-                    }
-                }
-            }
-        } else {
-            byte[] rgba = new byte[pixels * 4];
-            for (int row = 0; row < height; row++) {
-                int src = 16 + row * (int) rowBytes;
-                int dst = row * width * 4;
-                int prev = dst - width * 4;
-                for (int px = 0; px < width; px++) {
-                    int si = src + px * 3;
-                    int di = dst + px * 4;
-                    for (int channel = 0; channel < 3; channel++) {
-                        int value = data[si + channel] & 0xff;
-                        if (row > 0) {
-                            value += rgba[prev + px * 4 + channel] & 0xff;
-                        }
-                        rgba[di + channel] = (byte) value;
-                    }
-                    rgba[di + 3] = (byte) 255;
-                }
-            }
-            for (int i = 0, src = 0, dst = 0; i < pixels; i++, src += 4) {
-                int r = rgba[src] & 0xff;
-                int g = rgba[src + 1] & 0xff;
-                int b = rgba[src + 2] & 0xff;
-                if (desiredChannels == 1) {
-                    output.put(dst++, (byte) ((r * 77 + g * 150 + b * 29) >>> 8));
-                } else if (desiredChannels == 2) {
-                    output.put(dst++, (byte) ((r * 77 + g * 150 + b * 29) >>> 8));
-                    output.put(dst++, (byte) 255);
-                } else {
-                    output.put(dst++, (byte) r);
-                    output.put(dst++, (byte) g);
-                    output.put(dst++, (byte) b);
-                }
+        byte[] rgba = new byte[pixels * 4];
+        int src = 16;
+        int dst = 0;
+        for (int px = 0; px < width; px++, src += 3, dst += 4) {
+            rgba[dst] = data[src];
+            rgba[dst + 1] = data[src + 1];
+            rgba[dst + 2] = data[src + 2];
+            rgba[dst + 3] = (byte) 255;
+        }
+        int rowOutput = width * 4;
+        for (int row = 1; row < height; row++) {
+            int prev = dst - rowOutput;
+            for (int px = 0; px < width; px++, src += 3, dst += 4, prev += 4) {
+                rgba[dst] = (byte) (data[src] + rgba[prev]);
+                rgba[dst + 1] = (byte) (data[src + 1] + rgba[prev + 1]);
+                rgba[dst + 2] = (byte) (data[src + 2] + rgba[prev + 2]);
+                rgba[dst + 3] = (byte) 255;
             }
         }
+        if (desiredChannels == 4) {
+            ByteBuffer output = MemoryUtil.memAlloc(pixels * 4);
+            output.put(rgba, 0, pixels * 4);
+            output.position(0);
+            output.limit(pixels * 4);
+            if (x != null && x.capacity() > 0) {
+                x.put(0, width);
+            }
+            if (y != null && y.capacity() > 0) {
+                y.put(0, height);
+            }
+            if (channelsInFile != null && channelsInFile.capacity() > 0) {
+                channelsInFile.put(0, 3);
+            }
+            return output;
+        }
+        byte[] converted = new byte[pixels * desiredChannels];
+        for (int i = 0, si = 0, di = 0; i < pixels; i++, si += 4) {
+            int r = rgba[si] & 0xff;
+            int g = rgba[si + 1] & 0xff;
+            int b = rgba[si + 2] & 0xff;
+            if (desiredChannels == 1) {
+                converted[di++] = (byte) ((r * 77 + g * 150 + b * 29) >>> 8);
+            } else if (desiredChannels == 2) {
+                converted[di++] = (byte) ((r * 77 + g * 150 + b * 29) >>> 8);
+                converted[di++] = (byte) 255;
+            } else {
+                converted[di++] = (byte) r;
+                converted[di++] = (byte) g;
+                converted[di++] = (byte) b;
+            }
+        }
+        ByteBuffer output = MemoryUtil.memAlloc(converted.length);
+        output.put(converted, 0, converted.length);
         output.position(0);
-        output.limit(pixels * desiredChannels);
+        output.limit(converted.length);
         if (x != null && x.capacity() > 0) {
             x.put(0, width);
         }
