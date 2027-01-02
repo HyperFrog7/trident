@@ -35,6 +35,9 @@ public class STBImage {
         ByteBuffer source = buffer.duplicate();
         source.get(bytes);
         try {
+            if (isRawPanorama(bytes)) {
+                return decodeRawPanorama(bytes, x, y, channelsInFile, desiredChannels);
+            }
             return decodePng(bytes, x, y, channelsInFile, desiredChannels);
         } catch (RuntimeException | DataFormatException error) {
             fail(error.getMessage() == null ? error.getClass().getSimpleName() : error.getMessage());
@@ -535,6 +538,97 @@ public class STBImage {
             output[dst + 3] = (byte) (transparency != null && index < transparency.length
                 ? transparency[index] & 0xff : 255);
         }
+    }
+
+    private static boolean isRawPanorama(final byte[] data) {
+        if (data.length < 16) {
+            return false;
+        }
+        return data[0] == 'T' && data[1] == 'R' && data[2] == 'I' && data[3] == 'D'
+                && data[4] == 'R' && data[5] == 'G' && data[6] == 'B' && data[7] == 'U';
+    }
+
+    private static ByteBuffer decodeRawPanorama(final byte[] data, final IntBuffer x, final IntBuffer y,
+            final IntBuffer channelsInFile, final int desiredChannels) {
+        int width = (data[8] & 0xff) | ((data[9] & 0xff) << 8) | ((data[10] & 0xff) << 16) | ((data[11] & 0xff) << 24);
+        int height = (data[12] & 0xff) | ((data[13] & 0xff) << 8) | ((data[14] & 0xff) << 16) | ((data[15] & 0xff) << 24);
+        long rowBytes = (long) width * 3L;
+        if (width <= 0 || height <= 0 || 16L + rowBytes * height != data.length) {
+            throw new IllegalArgumentException("invalid raw panorama");
+        }
+        int pixels = width * height;
+        ByteBuffer output = MemoryUtil.memAlloc(pixels * desiredChannels);
+        if (desiredChannels == 4) {
+            for (int row = 0; row < height; row++) {
+                int src = 16 + row * (int) rowBytes;
+                int dst = row * width * 4;
+                if (row == 0) {
+                    for (int px = 0; px < width; px++, src += 3) {
+                        int di = px * 4;
+                        output.put(di, data[src]);
+                        output.put(di + 1, data[src + 1]);
+                        output.put(di + 2, data[src + 2]);
+                        output.put(di + 3, (byte) 255);
+                    }
+                } else {
+                    int prev = dst - width * 4;
+                    for (int px = 0; px < width; px++, src += 3) {
+                        int di = dst + px * 4;
+                        int pi = prev + px * 4;
+                        output.put(di, (byte) (data[src] + output.get(pi)));
+                        output.put(di + 1, (byte) (data[src + 1] + output.get(pi + 1)));
+                        output.put(di + 2, (byte) (data[src + 2] + output.get(pi + 2)));
+                        output.put(di + 3, (byte) 255);
+                    }
+                }
+            }
+        } else {
+            byte[] rgba = new byte[pixels * 4];
+            for (int row = 0; row < height; row++) {
+                int src = 16 + row * (int) rowBytes;
+                int dst = row * width * 4;
+                int prev = dst - width * 4;
+                for (int px = 0; px < width; px++) {
+                    int si = src + px * 3;
+                    int di = dst + px * 4;
+                    for (int channel = 0; channel < 3; channel++) {
+                        int value = data[si + channel] & 0xff;
+                        if (row > 0) {
+                            value += rgba[prev + px * 4 + channel] & 0xff;
+                        }
+                        rgba[di + channel] = (byte) value;
+                    }
+                    rgba[di + 3] = (byte) 255;
+                }
+            }
+            for (int i = 0, src = 0, dst = 0; i < pixels; i++, src += 4) {
+                int r = rgba[src] & 0xff;
+                int g = rgba[src + 1] & 0xff;
+                int b = rgba[src + 2] & 0xff;
+                if (desiredChannels == 1) {
+                    output.put(dst++, (byte) ((r * 77 + g * 150 + b * 29) >>> 8));
+                } else if (desiredChannels == 2) {
+                    output.put(dst++, (byte) ((r * 77 + g * 150 + b * 29) >>> 8));
+                    output.put(dst++, (byte) 255);
+                } else {
+                    output.put(dst++, (byte) r);
+                    output.put(dst++, (byte) g);
+                    output.put(dst++, (byte) b);
+                }
+            }
+        }
+        output.position(0);
+        output.limit(pixels * desiredChannels);
+        if (x != null && x.capacity() > 0) {
+            x.put(0, width);
+        }
+        if (y != null && y.capacity() > 0) {
+            y.put(0, height);
+        }
+        if (channelsInFile != null && channelsInFile.capacity() > 0) {
+            channelsInFile.put(0, 3);
+        }
+        return output;
     }
 
     private static int dataAt(final byte[] b, final int i) {

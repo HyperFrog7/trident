@@ -1,7 +1,7 @@
 #!/usr/bin/env node
 import { existsSync, readFileSync, readdirSync, statSync, writeFileSync, mkdirSync } from "node:fs";
 import { dirname, join, relative, resolve, sep } from "node:path";
-import { gzipSync } from "node:zlib";
+import { gzipSync, inflateSync } from "node:zlib";
 
 const sourceDir = resolve(process.argv[2] ?? "official/26.4.1");
 const outputPath = resolve(process.argv[3] ?? "web/src/main/webapp/trident-assets.pack.gz");
@@ -117,8 +117,118 @@ function minifyJson(text) {
 	return start === 0 ? text : out + text.slice(start);
 }
 
+// Panorama sides are 1024x1024 opaque PNGs and dominate startup decode time when
+// jzlib inflates them one pixel row at a time in wasm. Store the pixels raw with
+// an Up-delta filter so the outer gzip carries the compression and the client just
+// adds each row to the one above it before upload.
+function encodeRawPanorama(data) {
+	if (data.length < 33 || data.readUInt32BE(0) !== 0x89504e47) {
+		return null;
+	}
+	let width = 0;
+	let height = 0;
+	let bitDepth = 0;
+	let colorType = -1;
+	let interlace = 0;
+	const idat = [];
+	let offset = 8;
+	while (offset + 12 <= data.length) {
+		const length = data.readUInt32BE(offset);
+		const type = data.toString("ascii", offset + 4, offset + 8);
+		const start = offset + 8;
+		if (start + length + 4 > data.length) {
+			return null;
+		}
+		if (type === "IHDR") {
+			width = data.readUInt32BE(start);
+			height = data.readUInt32BE(start + 4);
+			bitDepth = data[start + 8];
+			colorType = data[start + 9];
+			interlace = data[start + 12];
+		} else if (type === "IDAT") {
+			idat.push(data.subarray(start, start + length));
+		} else if (type === "IEND") {
+			break;
+		}
+		offset = start + length + 4;
+	}
+	if (width <= 0 || height <= 0 || bitDepth !== 8 || (colorType !== 2 && colorType !== 6) || interlace !== 0) {
+		return null;
+	}
+	const channels = colorType === 6 ? 4 : 3;
+	const stride = width * channels;
+	const raw = inflateSync(Buffer.concat(idat));
+	if (raw.length !== (stride + 1) * height) {
+		return null;
+	}
+	const rgb = Buffer.alloc(width * height * 3);
+	let previous = Buffer.alloc(stride);
+	for (let y = 0; y < height; y++) {
+		const filter = raw[y * (stride + 1)];
+		const src = y * (stride + 1) + 1;
+		const current = Buffer.alloc(stride);
+		for (let i = 0; i < stride; i++) {
+			let value = raw[src + i];
+			const left = i >= channels ? current[i - channels] : 0;
+			const up = previous[i];
+			const upLeft = i >= channels ? previous[i - channels] : 0;
+			if (filter === 1) {
+				value += left;
+			} else if (filter === 2) {
+				value += up;
+			} else if (filter === 3) {
+				value += (left + up) >>> 1;
+			} else if (filter === 4) {
+				const p = left + up - upLeft;
+				const pa = Math.abs(p - left);
+				const pb = Math.abs(p - up);
+				const pc = Math.abs(p - upLeft);
+				value += pa <= pb && pa <= pc ? left : pb <= pc ? up : upLeft;
+			} else if (filter !== 0) {
+				return null;
+			}
+			current[i] = value & 0xff;
+		}
+		const row = y * width * 3;
+		if (channels === 4) {
+			for (let x = 0; x < width; x++) {
+				rgb[row + x * 3] = current[x * 4];
+				rgb[row + x * 3 + 1] = current[x * 4 + 1];
+				rgb[row + x * 3 + 2] = current[x * 4 + 2];
+			}
+		} else {
+			current.copy(rgb, row, 0, stride);
+		}
+		previous = current;
+	}
+	const out = Buffer.alloc(16 + width * height * 3);
+	out.write("TRIDRGBU", 0, "ascii");
+	out.writeUInt32LE(width, 8);
+	out.writeUInt32LE(height, 12);
+	const rowBytes = width * 3;
+	for (let y = 0; y < height; y++) {
+		const src = y * rowBytes;
+		const dst = 16 + src;
+		if (y === 0) {
+			rgb.copy(out, dst, src, src + rowBytes);
+		} else {
+			const prev = src - rowBytes;
+			for (let i = 0; i < rowBytes; i++) {
+				out[dst + i] = (rgb[src + i] - rgb[prev + i]) & 0xff;
+			}
+		}
+	}
+	return out;
+}
+
 function readEntry(path, full) {
 	const data = readFileSync(full);
+	if (path.startsWith("assets/minecraft/textures/gui/title/background/panorama") && path.endsWith(".png")) {
+		const raw = encodeRawPanorama(data);
+		if (raw) {
+			return raw;
+		}
+	}
 	if (!path.endsWith(".json")) {
 		return data;
 	}
