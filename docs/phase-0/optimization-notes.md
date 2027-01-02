@@ -72,6 +72,56 @@ Title bootstrap phases on the optimized local build: `pageStart` to wasm ready
 finishes at 18.52 s (resource reload and model/texture setup dominate), and
 the title screen accepts input at 20.0 to 20.4 s.
 
+## Post-milestone optimization pass
+
+After the `bare-vanilla-26.4.1` milestone (`02ae806e`), the title path was
+optimized in small focused commits. Local numbers are still headless Chromium
+with SwiftShader, run on the same host with `rd=3&sd=5`, and are useful for
+relative comparison only.
+
+| Commit | Change | Title ready (s) | Title JS heap (MB) |
+| --- | --- | ---: | ---: |
+| `61432420` | panorama byte-array reconstruct | 19.78 to 19.93 | 375.8 |
+| `f8d46296` | bulk native image copies, array mip and solidify paths | 15.92 to 16.25 | 376.5 |
+| `75a23b19` | model discovery slots, maps and variant parsing | included below | |
+| `2e055bdd` | release native blocks, zero-copy image buffers, fast base64 | 15.58 to 15.79 | 343.1 |
+| `cecbb036` | CPU assembly of atlas mip levels | 14.68 to 14.84 | 343.8 |
+| `08d6fac1` | cached Identifier hash codes | 14.55 to 14.66 | 343.1 |
+| `6fe2d78f` | lazy block state occlusion, skylight and support checks | 12.30 to 12.37 | 327.6 |
+| `58e57575` | indexed block state neighbour construction, cached property validation | 12.13 to 12.27 | 328.3 |
+| `212345d9` | lazy block state property codecs | 12.02 to 12.15 | 325.8 |
+| `c3452e15` | lazy block state collision caches | 11.75 to 12.10 | 324.1 |
+
+Profile runs behind those changes (`profile-2` through `profile-5`, not merged):
+
+- `Bootstrap.bootStrap()` was dominated by `Blocks` class initialization.
+  Block states are now created with indexed neighbour tables, property
+  validation skips repeated shared property objects, and the block state
+  caches (occlusion, skylight, face support, collision) build on first use
+  instead of during class initialization. On the same host, `bootstrapCoreAt`
+  moved from about 6.2 s to about 3.6 s.
+- `TextureAtlas.uploadInitialContents` used one scratch texture and GPU blit per
+  static sprite. Assembling each mip level on the CPU into one image dropped
+  the atlas upload phase from 1313 ms to 426 ms; the blocks atlas alone moved
+  from 856 ms to 332 ms. Per-sprite mip generation for the blocks atlas fell
+  from 591 ms to 173 ms after array-based mip generation.
+- `ModelDiscovery` allocation reductions cut `discover` block roots from
+  1627 ms to 1350 ms and item roots from 852 ms to 640 ms.
+- `MemoryUtil.nmemFree` now removes the block and its address entry, so the
+  native block table no longer retains freed buffers. `TextureUtil` and
+  `NativeImage` read byte-array resources without extra copies, and
+  `NativeImage` copies and fills through pixel arrays.
+- Lazy block state caches had to be validated in world as well: the local
+  `probe-world3` flow reached a playable in-world frame on the `c3452e15`
+  artifact in about 61.7 s with title ready at about 12.2 s, no page errors and
+  the same screenshots flow as earlier builds.
+
+Title archive size is unchanged at 6,175,323 bytes gzipped; the deferred data
+archive is 3,041,051 bytes gzipped. The raw wasm is about 111.3 MB. The 20.6 MB
+gzip -9 compressed wasm measurement from the earlier table is still the
+reference for the code budget; this pass did not change the runtime module
+size materially.
+
 ## Remaining ceilings
 
 - Local timings are software-rendered SwiftShader numbers on a desktop CPU.
@@ -84,8 +134,9 @@ the title screen accepts input at 20.0 to 20.4 s.
   process, is also far above the 600 MB budget locally.
 - Local in-world sample FPS is software-limited at about 8.5 FPS. The
   reference-GPU 30 FPS gate has not been measured.
-- The title bootstrap still spends about 12 s in Java resource reload and
-  client construction; more compiler/runtime work is needed to approach the
-  cold title budget on a low-end machine.
+- The local title path still spends about 11.7 to 12.1 s from page start to
+  usable title, including 1.6 s of wasm load and about 7.5 s of client
+  construction and resource reload; more runtime and data-loading work is
+  needed to approach the cold title budget on a low-end machine.
 - OpenAL audio, FreeType, `STBImageResize` and some WebGL2 array/3D texture and
   indirect draw paths remain incomplete, as recorded for the bare vanilla tag.
