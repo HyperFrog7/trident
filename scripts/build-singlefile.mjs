@@ -5,7 +5,7 @@ import { gzipSync } from "node:zlib";
 
 const root = resolve(dirname(new URL(import.meta.url).pathname), "..");
 const webDir = resolve(process.argv[2] || process.env.TRIDENT_WEB_DIR || resolve(root, "web", "build", "web"));
-const outPath = resolve(process.argv[3] || resolve(root, "build", "minecraft-singlefile.html"));
+const outPath = resolve(process.argv[3] || resolve(root, "build", "vanilla-26.4.1-wasm.html"));
 
 function read(name) {
 	const path = resolve(webDir, name);
