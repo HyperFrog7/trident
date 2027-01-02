@@ -66,7 +66,6 @@ import java.util.MissingResourceException;
 import java.util.Optional;
 import java.util.UUID;
 import java.util.concurrent.CompletableFuture;
-import java.util.concurrent.locks.LockSupport;
 import java.util.concurrent.CompletionStage;
 import java.util.concurrent.TimeUnit;
 import java.util.function.Consumer;
@@ -909,7 +908,6 @@ public class Minecraft extends ReentrantBlockableEventLoop<Runnable> implements 
 
          while (this.running) {
             try {
-               long tridentFrameStart = System.nanoTime();
                SingleTickProfiler tickProfiler = SingleTickProfiler.createTickProfiler("Renderer");
                boolean shouldCollectFrameProfile = this.getDebugOverlay().showProfilerChart();
 
@@ -923,13 +921,6 @@ public class Minecraft extends ReentrantBlockableEventLoop<Runnable> implements 
                }
 
                this.finishProfilers(shouldCollectFrameProfile, tickProfiler);
-               long tridentElapsed = System.nanoTime() - tridentFrameStart;
-               if (tridentElapsed > 250_000_000L) {
-                  LOGGER.info("[TRIDENT-DEBUG] client frame {} ms", tridentElapsed / 1_000_000L);
-               }
-               // TeaVM fibers share one JS thread; yield once per frame so the
-               // browser event loop, input and timers keep running.
-               LockSupport.parkNanos(1_000_000L);
             } catch (OutOfMemoryError e) {
                if (oomRecovery) {
                   throw e;
@@ -1177,11 +1168,6 @@ public class Minecraft extends ReentrantBlockableEventLoop<Runnable> implements 
    }
 
    private void runTick(final boolean advanceGameTime) {
-      boolean tridentWorld = this.level != null;
-      long tridentPhase = System.nanoTime();
-      if (tridentWorld) {
-         System.out.println("TRIDENT-PHASE runTick enter");
-      }
       this.window.setErrorSection("Pre render");
       if (this.window.shouldClose()) {
          this.stop();
@@ -1227,10 +1213,6 @@ public class Minecraft extends ReentrantBlockableEventLoop<Runnable> implements 
          profiler.pop();
       }
 
-      if (tridentWorld) {
-         System.out.println("TRIDENT-PHASE runTick pre-render " + (System.nanoTime() - tridentPhase) / 1_000_000L + "ms");
-         tridentPhase = System.nanoTime();
-      }
       this.window.setErrorSection("Render");
 
       try (Gizmos.TemporaryCollection ignored = this.levelExtractor.collectPerFrameMainThreadGizmos()) {
@@ -1253,9 +1235,6 @@ public class Minecraft extends ReentrantBlockableEventLoop<Runnable> implements 
          profiler.pop();
       }
 
-      if (tridentWorld) {
-         System.out.println("TRIDENT-PHASE runTick post-render " + (System.nanoTime() - tridentPhase) / 1_000_000L + "ms");
-      }
       this.window.setErrorSection("Post render");
       boolean var28 = this.pause;
       this.pause = this.hasSingleplayerServer() && this.gui.isPausing() && !this.singleplayerServer.isPublished();
@@ -1268,8 +1247,6 @@ public class Minecraft extends ReentrantBlockableEventLoop<Runnable> implements 
    }
 
    public void renderFrame(final boolean advanceGameTime) {
-      boolean tridentWorld = this.level != null;
-      long tridentRenderPhase = System.nanoTime();
       if (!this.windowSurface.isAcquired()) {
          ProfilerFiller profiler = Profiler.get();
 
@@ -1334,19 +1311,11 @@ public class Minecraft extends ReentrantBlockableEventLoop<Runnable> implements 
             this.gameRenderer.extract(this.deltaTracker, advanceGameTime);
          }
 
-         if (tridentWorld) {
-            System.out.println("TRIDENT-PHASE renderFrame pre-render " + (System.nanoTime() - tridentRenderPhase) / 1_000_000L + "ms");
-            tridentRenderPhase = System.nanoTime();
-         }
          try (Gizmos.TemporaryCollection ignored = this.levelRenderer.collectPerFrameRenderThreadGizmos()) {
             profiler.popPush("gpuAsync");
             RenderSystem.executePendingTasks();
             profiler.pop();
             this.gameRenderer.render();
-         }
-         if (tridentWorld) {
-            System.out.println("TRIDENT-PHASE renderFrame post-render " + (System.nanoTime() - tridentRenderPhase) / 1_000_000L + "ms");
-            tridentRenderPhase = System.nanoTime();
          }
 
          profiler.push("swapchainBlit");
@@ -1372,17 +1341,9 @@ public class Minecraft extends ReentrantBlockableEventLoop<Runnable> implements 
 
          profiler.popPush("submit");
          RenderSystem.getDevice().createCommandEncoder().submit();
-         if (tridentWorld) {
-            System.out.println("TRIDENT-PHASE renderFrame pre-present " + (System.nanoTime() - tridentRenderPhase) / 1_000_000L + "ms");
-            tridentRenderPhase = System.nanoTime();
-         }
          profiler.popPush("present");
          if (this.windowSurface.isAcquired()) {
             this.windowSurface.present();
-         }
-         if (tridentWorld) {
-            System.out.println("TRIDENT-PHASE renderFrame post-present " + (System.nanoTime() - tridentRenderPhase) / 1_000_000L + "ms");
-            tridentRenderPhase = System.nanoTime();
          }
 
          profiler.popPush("endFrame");
@@ -1395,14 +1356,7 @@ public class Minecraft extends ReentrantBlockableEventLoop<Runnable> implements 
          profiler.popPush("frameLimiter");
          int framerateLimit = this.gameRenderer.gameRenderState().framerateLimit;
          if (framerateLimit < 260) {
-            if (tridentWorld) {
-               System.out.println("TRIDENT-PHASE renderFrame pre-limiter limit=" + framerateLimit + " elapsed=" + (System.nanoTime() - tridentRenderPhase) / 1_000_000L + "ms");
-               tridentRenderPhase = System.nanoTime();
-            }
             FramerateLimiter.limitDisplayFPS(framerateLimit);
-            if (tridentWorld) {
-               System.out.println("TRIDENT-PHASE renderFrame post-limiter " + (System.nanoTime() - tridentRenderPhase) / 1_000_000L + "ms");
-            }
          }
 
          profiler.popPush("fpsUpdate");

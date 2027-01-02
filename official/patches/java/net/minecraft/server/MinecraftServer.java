@@ -741,12 +741,7 @@ public abstract class MinecraftServer extends ReentrantBlockableEventLoop<TickTa
             this.nextTickTimeNanos += thisTickNanos;
 
             try (Profiler.Scope ignored = Profiler.use(this.createProfiler())) {
-               long tridentTickStart = Util.getNanos();
                this.processPacketsAndTick(sprinting);
-               long tridentProcessNanos = Util.getNanos() - tridentTickStart;
-               if (tridentProcessNanos > 500_000_000L) {
-                  LOGGER.warn("[TRIDENT-DEBUG] server tick {} process {} ms", this.tickCount, tridentProcessNanos / 1_000_000L);
-               }
                ProfilerFiller profiler = Profiler.get();
                profiler.push("nextTickWait");
                this.mayHaveDelayedTasks = true;
