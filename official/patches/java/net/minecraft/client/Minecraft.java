@@ -388,7 +388,14 @@ public class Minecraft extends ReentrantBlockableEventLoop<Runnable> implements 
    private boolean surfaceIsInvalid = true;
    private @Nullable BackendCreationException backendCreationException;
 
+   private static final long PROFILE_T0 = System.nanoTime();
+
+   private static void profileMark(final String name) {
+      System.out.println("TRIDENT-PROFILE6 " + name + " " + (System.nanoTime() - PROFILE_T0) / 1000000 + " ms");
+   }
+
    public Minecraft(final GameConfig gameConfig) {
+      profileMark("ctor-start");
       super("Client", true);
       instance = this;
       this.clientStartTimeMs = System.currentTimeMillis();
@@ -559,6 +566,7 @@ public class Minecraft extends ReentrantBlockableEventLoop<Runnable> implements 
       this.mouseHandler = new MouseHandler(this);
       this.keyboardHandler = new KeyboardHandler(this);
       this.options.applyGraphicsPreset(this.options.graphicsPreset().get());
+      profileMark("pre-resource-manager");
       this.resourceManager = new ReloadableResourceManager(PackType.CLIENT_RESOURCES);
       this.resourcePackRepository.reload();
       this.options.loadSelectedResourcePacks(this.resourcePackRepository);
@@ -707,6 +715,7 @@ public class Minecraft extends ReentrantBlockableEventLoop<Runnable> implements 
       this.gameRenderer.registerPanoramaTextures(this.textureManager);
       this.timerQuery = new TimerQuery();
       this.gui.setScreen(new GenericMessageScreen(Component.translatable("gui.loadingMinecraft")));
+      profileMark("pre-create-reload");
       List<PackResources> packs = this.resourcePackRepository.openAllSelected();
       this.reloadStateTracker.startReload(ResourceLoadStateTracker.ReloadReason.INITIAL, packs);
       ReloadInstance reloadInstance = this.resourceManager
@@ -721,6 +730,7 @@ public class Minecraft extends ReentrantBlockableEventLoop<Runnable> implements 
          this.reloadStateTracker.finishReload();
          this.onResourceLoadFinished(loadCookie);
       }), false));
+      profileMark("post-reload-setup");
       this.quickPlayLog = QuickPlayLog.of(gameConfig.quickPlay.logPath());
       this.framerateLimitTracker = new FramerateLimitTracker(this.options, this);
       this.fpsPieProfiler = new ContinuousProfiler(Util.timeSource(), () -> this.fpsPieRenderTicks, this.framerateLimitTracker::isHeavilyThrottled);
@@ -752,6 +762,7 @@ public class Minecraft extends ReentrantBlockableEventLoop<Runnable> implements 
          this.signalingClient.addFriendsListener(update -> this.remoteFriendListUpdateHandler.applyFriendUpdate(update.updateType(), update.friendDto()));
          this.signalingClient.start();
       }
+      profileMark("ctor-end");
    }
 
    private void showWindow() {
@@ -774,6 +785,7 @@ public class Minecraft extends ReentrantBlockableEventLoop<Runnable> implements 
    }
 
    private void onResourceLoadFinished(final @Nullable GameLoadCookie loadCookie) {
+      profileMark("resource-load-finished");
       if (!this.gameLoadFinished) {
          this.gameLoadFinished = true;
          this.onGameLoadFinished(loadCookie);
