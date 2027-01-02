@@ -74,6 +74,9 @@ public final class TridentMain {
                     new GameConfig.GameData(false, "26.4.1", "release", true, true, false, false, null, true),
                     new GameConfig.QuickPlayData(null, GameConfig.QuickPlayVariant.DISABLED));
                 minecraft = new Minecraft(config);
+                // The browser has no persisted options file, so skip the first-run
+                // accessibility setup and land on the title screen.
+                minecraft.options.onboardAccessibility = false;
                 Js.log("Minecraft constructed");
                 setStatus("diagnostic", "client-constructed");
                 minecraft.run();
