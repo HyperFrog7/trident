@@ -91,8 +91,11 @@ relative comparison only.
 | `58e57575` | indexed block state neighbour construction, cached property validation | 12.13 to 12.27 | 328.3 |
 | `212345d9` | lazy block state property codecs | 12.02 to 12.15 | 325.8 |
 | `c3452e15` | lazy block state collision caches | 11.75 to 12.10 | 324.1 |
+| `3076e312` | lazy block state light, shape occlusion, map colour, fluid and tick flags | 11.96 to 12.07 | 324.2 |
+| `d20664c5` | shared variant roots across identical selector definitions, merged as `109eabb7` | 12.12 to 12.24 | 324.2 to 325.2 |
+| `90dda262` | model, blockstate and item resources loaded in one task each | 10.04 to 10.09 | 323.3 to 324.1 |
 
-Profile runs behind those changes (`profile-2` through `profile-5`, not merged):
+Profile runs behind those changes (`profile-2` through `profile-7`, not merged):
 
 - `Bootstrap.bootStrap()` was dominated by `Blocks` class initialization.
   Block states are now created with indexed neighbour tables, property
@@ -115,6 +118,18 @@ Profile runs behind those changes (`profile-2` through `profile-5`, not merged):
   `probe-world3` flow reached a playable in-world frame on the `c3452e15`
   artifact in about 61.7 s with title ready at about 12.2 s, no page errors and
   the same screenshots flow as earlier builds.
+- `profile-6` and `profile-7` added listener, model manager and constructor
+  markers. On that stack, model loading took 5.6 s of the 7.6 s constructor:
+  model JSON parse 379 ms, blockstate load 1.24 s, item info 163 ms, discovery
+  1.89 s, model bake 843 ms and the rest in graph bookkeeping. Most of the
+  remaining cost came from creating one `CompletableFuture` per resource in
+  `loadBlockModels`, `loadBlockStates` and `ClientItemInfoLoader`: TeaVM runs
+  these inline but still pays future, continuation and array overhead for
+  7,200+ resources. Loading each set in a single task dropped client
+  construction from about 11.4 s to 9.3 s and the title from about 12.1 s to
+  about 10.05 s. The `90dda262` artifact also reached an in-world frame at
+  61.6 s with title ready at 10.3 s, `levelAt` 59.3 s, no page errors (only the
+  expected missing OpenAL device warning).
 
 Title archive size is unchanged at 6,175,323 bytes gzipped; the deferred data
 archive is 3,041,051 bytes gzipped. The raw wasm is about 111.3 MB. The 20.6 MB
@@ -134,9 +149,10 @@ size materially.
   process, is also far above the 600 MB budget locally.
 - Local in-world sample FPS is software-limited at about 8.5 FPS. The
   reference-GPU 30 FPS gate has not been measured.
-- The local title path still spends about 11.7 to 12.1 s from page start to
-  usable title, including 1.6 s of wasm load and about 7.5 s of client
-  construction and resource reload; more runtime and data-loading work is
-  needed to approach the cold title budget on a low-end machine.
+- The local title path now spends about 10.0 to 10.1 s from page start to
+  usable title, including 1.6 s of wasm load, 3.6 s of bootstrap and about
+  5.7 s of client construction and resource reload; more runtime and
+  data-loading work is needed to approach the cold title budget on a low-end
+  machine.
 - OpenAL audio, FreeType, `STBImageResize` and some WebGL2 array/3D texture and
   indirect draw paths remain incomplete, as recorded for the bare vanilla tag.
