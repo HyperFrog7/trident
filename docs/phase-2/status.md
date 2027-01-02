@@ -57,6 +57,11 @@ WebGL2 drivers. Full per-commit local measurements live in
   (`8320ffb3`).
 - Context creation uses `preserveDrawingBuffer: false` and falls back to plain
   `getContext("webgl2")` if the attributed request fails (`8320ffb3`).
+- Chrome 159 on Linux started with `--enable-features=Vulkan` and
+  `--enable-unsafe-web-gpu` creates a hardware ANGLE WebGL2 context and reaches
+  `titleReady` with zero GL errors, but the compositor presents every canvas
+  layer black, including a plain 2D canvas test page. Launching the same Chrome
+  build without the Vulkan feature renders the title and world normally.
 
 The std140 fix addresses the Chrome failure where strict ANGLE logged repeated
 `GL_INVALID_OPERATION` uniform buffer size errors and then threw
