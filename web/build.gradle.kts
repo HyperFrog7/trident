@@ -82,14 +82,17 @@ val buildAssetPack by tasks.registering(Exec::class) {
 	group = "build"
 	description = "Packs the vanilla resource tree for the browser resource store"
 	val sourceDir = rootProject.file("official/26.4.1")
+	val resourcePatches = rootProject.file("official/patches/resources")
 	val outDir = layout.buildDirectory.dir("asset-pack")
 	inputs.dir(sourceDir.resolve("assets"))
+	inputs.dir(resourcePatches)
 	outputs.dir(outDir)
 	commandLine(
 		"node",
 		rootProject.file("scripts/build-asset-pack.mjs").absolutePath,
 		sourceDir.absolutePath,
-		outDir.get().file("trident-assets.pack.gz").asFile.absolutePath
+		outDir.get().file("trident-assets.pack.gz").asFile.absolutePath,
+		resourcePatches.absolutePath
 	)
 }
 

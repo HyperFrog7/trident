@@ -5,6 +5,7 @@ import { gzipSync } from "node:zlib";
 
 const sourceDir = resolve(process.argv[2] ?? "official/26.4.1");
 const outputPath = resolve(process.argv[3] ?? "web/src/main/webapp/trident-assets.pack.gz");
+const overlayDir = process.argv[4] ? resolve(process.argv[4]) : null;
 
 function walk(dir, out) {
 	for (const entry of readdirSync(dir, { withFileTypes: true })) {
@@ -33,12 +34,22 @@ for (const name of ["pack.png", "version.json", "pack.mcmeta"]) {
 	}
 }
 
-const entries = files
-	.map((full) => ({
-		path: relative(sourceDir, full).split(sep).join("/"),
-		data: readFileSync(full)
-	}))
-	.sort((a, b) => (a.path < b.path ? -1 : a.path > b.path ? 1 : 0));
+const filesByPath = new Map();
+for (const full of files) {
+	filesByPath.set(relative(sourceDir, full).split(sep).join("/"), full);
+}
+if (overlayDir && existsSync(overlayDir)) {
+	const overlayFiles = [];
+	walk(overlayDir, overlayFiles);
+	for (const full of overlayFiles) {
+		filesByPath.set(relative(overlayDir, full).split(sep).join("/"), full);
+	}
+}
+
+const entries = Array.from(filesByPath, ([path, full]) => ({
+	path,
+	data: readFileSync(full)
+})).sort((a, b) => (a.path < b.path ? -1 : a.path > b.path ? 1 : 0));
 
 const headerSize = 12 + entries.reduce((sum, e) => sum + 2 + Buffer.byteLength(e.path) + 8, 0);
 const totalPayload = entries.reduce((sum, e) => sum + e.data.length, 0);

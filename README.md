@@ -13,6 +13,7 @@ memory budget.
 - `official/26.4.1/`: unmodified official decompiled client source and resources
 - `official/metadata/`: pinned version manifest and asset index
 - `official/patches/java/`: mechanical javac-compatibility fixes staged over the official source
+- `official/patches/resources/`: official asset-index objects for resources the client jar only stubs (title panorama faces and overlay)
 - `official/build.gradle.kts`: baseline compile of the official source
 - `docs/phase-0/`: oracle provenance, source inventory, branding audit, budgets, baseline results
 - `scripts/phase0/`: inventory generator
