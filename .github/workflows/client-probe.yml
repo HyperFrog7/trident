@@ -31,6 +31,10 @@ on:
         description: Run binaryen wasm-opt -Oz over the generated module
         required: false
         default: 'false'
+      fastopt:
+        description: Allow the TeaVM optimizer with fast dependency analysis
+        required: false
+        default: 'false'
 
 permissions:
   contents: read
@@ -81,12 +85,14 @@ jobs:
           DEBUG: ${{ inputs.debug }}
           FAST: ${{ inputs.fast }}
           COMPACT: ${{ inputs.compact }}
+          FASTOPT: ${{ inputs.fastopt }}
         run: |
           ./gradlew :web:assembleWeb "-PtridentMain=${MAIN_CLASS}" \
             "-PtridentOptimization=${OPTIMIZATION}" \
             "-PtridentDebug=${DEBUG}" \
             "-Pteavm.fastGlobalAnalysis=${FAST}" \
             "-PtridentCompact=${COMPACT}" \
+            "-PtridentFastOptimize=${FASTOPT}" \
             "-Dorg.gradle.jvmargs=-Xmx${HEAP} -Xss32m -XX:MaxMetaspaceSize=1g" \
             --no-daemon --console=plain --stacktrace
       - name: Optimize wasm with binaryen
