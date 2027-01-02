@@ -456,6 +456,7 @@ public abstract class BlockBehaviour implements FeatureElement {
       private final NoteBlockInstrument instrument;
       private final boolean replaceable;
       private BlockBehaviour.BlockStateBase.@Nullable Cache cache;
+      private boolean cacheReady;
       private FluidState fluidState = Fluids.EMPTY.defaultFluidState();
       private boolean isRandomlyTicking;
       private boolean solidRender;
@@ -517,10 +518,16 @@ public abstract class BlockBehaviour implements FeatureElement {
       public void initCache() {
          this.fluidState = this.owner.getFluidState(this.asState());
          this.isRandomlyTicking = this.owner.isRandomlyTicking(this.asState());
+      }
+
+      private void ensureCache() {
+         if (this.cacheReady) {
+            return;
+         }
+         this.cacheReady = true;
          if (!this.getBlock().hasDynamicShape()) {
             this.cache = new BlockBehaviour.BlockStateBase.Cache(this.asState());
          }
-
          this.legacySolid = this.calculateSolid();
       }
 
@@ -563,6 +570,7 @@ public abstract class BlockBehaviour implements FeatureElement {
 
       @Deprecated
       public boolean isSolid() {
+         this.ensureCache();
          return this.legacySolid;
       }
 
@@ -591,6 +599,10 @@ public abstract class BlockBehaviour implements FeatureElement {
       }
 
       public boolean hasLargeCollisionShape() {
+         if (this.getBlock().hasDynamicShape()) {
+            return true;
+         }
+         this.ensureCache();
          return this.cache == null || this.cache.largeCollisionShape;
       }
 
@@ -705,6 +717,7 @@ public abstract class BlockBehaviour implements FeatureElement {
       }
 
       public VoxelShape getCollisionShape(final BlockGetter level, final BlockPos pos) {
+         this.ensureCache();
          return this.cache != null ? this.cache.collisionShape : this.getCollisionShape(level, pos, CollisionContext.empty());
       }
 
@@ -935,10 +948,12 @@ public abstract class BlockBehaviour implements FeatureElement {
       }
 
       public boolean isFaceSturdy(final BlockGetter level, final BlockPos pos, final Direction direction, final SupportType supportType) {
+         this.ensureCache();
          return this.cache != null ? this.cache.isFaceSturdy(direction, supportType) : supportType.isSupporting(this.asState(), level, pos, direction);
       }
 
       public boolean isCollisionShapeFullBlock(final BlockGetter level, final BlockPos pos) {
+         this.ensureCache();
          return this.cache != null ? this.cache.isCollisionShapeFullBlock : this.getBlock().isCollisionShapeFullBlock(this.asState(), level, pos);
       }
 
