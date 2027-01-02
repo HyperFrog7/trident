@@ -31,20 +31,20 @@ public class StateDefinition<O, S extends StateHolder<O, S>> {
    private final O owner;
    private final ImmutableSortedMap<String, Property<?>> propertiesByName;
    private final ImmutableList<S> states;
-   private final MapCodec<S> propertiesCodec;
+   private final Function<O, S> defaultState;
+   private MapCodec<S> propertiesCodec;
 
    protected StateDefinition(
       final Function<O, S> defaultState, final O owner, final StateDefinition.Factory<O, S> factory, final Map<String, Property<?>> properties
    ) {
       this.owner = owner;
+      this.defaultState = defaultState;
       int propertyCount = properties.size();
       if (propertyCount == 0) {
          this.propertiesByName = ImmutableSortedMap.of();
-         this.propertiesCodec = createCodec(owner, defaultState, this.propertiesByName);
          this.states = createSingletonState(owner, factory);
       } else {
          this.propertiesByName = ImmutableSortedMap.copyOf(properties);
-         this.propertiesCodec = createCodec(owner, defaultState, this.propertiesByName);
          if (propertyCount == 1) {
             this.states = createSinglePropertyStates(owner, factory, this.propertiesByName);
          } else {
@@ -191,6 +191,9 @@ public class StateDefinition<O, S extends StateHolder<O, S>> {
    }
 
    public MapCodec<S> propertiesCodec() {
+      if (this.propertiesCodec == null) {
+         this.propertiesCodec = createCodec(this.owner, this.defaultState, this.propertiesByName);
+      }
       return this.propertiesCodec;
    }
 
