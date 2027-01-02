@@ -66,6 +66,7 @@ import java.util.MissingResourceException;
 import java.util.Optional;
 import java.util.UUID;
 import java.util.concurrent.CompletableFuture;
+import java.util.concurrent.locks.LockSupport;
 import java.util.concurrent.CompletionStage;
 import java.util.concurrent.TimeUnit;
 import java.util.function.Consumer;
@@ -908,6 +909,7 @@ public class Minecraft extends ReentrantBlockableEventLoop<Runnable> implements 
 
          while (this.running) {
             try {
+               long tridentFrameStart = System.nanoTime();
                SingleTickProfiler tickProfiler = SingleTickProfiler.createTickProfiler("Renderer");
                boolean shouldCollectFrameProfile = this.getDebugOverlay().showProfilerChart();
 
@@ -921,6 +923,13 @@ public class Minecraft extends ReentrantBlockableEventLoop<Runnable> implements 
                }
 
                this.finishProfilers(shouldCollectFrameProfile, tickProfiler);
+               long tridentElapsed = System.nanoTime() - tridentFrameStart;
+               if (tridentElapsed > 250_000_000L) {
+                  LOGGER.info("[TRIDENT-DEBUG] client frame {} ms", tridentElapsed / 1_000_000L);
+               }
+               // TeaVM fibers share one JS thread; yield once per frame so the
+               // browser event loop, input and timers keep running.
+               LockSupport.parkNanos(1_000_000L);
             } catch (OutOfMemoryError e) {
                if (oomRecovery) {
                   throw e;
