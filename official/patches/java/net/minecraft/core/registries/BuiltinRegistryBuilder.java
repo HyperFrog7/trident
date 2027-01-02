@@ -17,6 +17,7 @@ import net.minecraft.util.DevUtil;
 
 public class BuiltinRegistryBuilder {
    private final List<Runnable> loaders = new ArrayList<>();
+   private final List<String> loaderNames = new ArrayList<>();
    private final WritableRegistry<WritableRegistry<?>> registry;
 
    public BuiltinRegistryBuilder(final Identifier root) {
@@ -50,6 +51,7 @@ public class BuiltinRegistryBuilder {
    ) {
       Bootstrap.checkBootstrapCalled(() -> "registry " + name.identifier());
       this.loaders.add(() -> loader.run(registry));
+      this.loaderNames.add(name.identifier().toString());
       this.registry.register((ResourceKey<WritableRegistry<?>>)(ResourceKey<?>)name, registry, RegistrationInfo.BUILT_IN);
       return registry;
    }
@@ -61,7 +63,14 @@ public class BuiltinRegistryBuilder {
    }
 
    private void createContents() {
-      this.loaders.forEach(Runnable::run);
+      for (int index = 0; index < this.loaders.size(); index++) {
+         long start = System.nanoTime();
+         this.loaders.get(index).run();
+         long elapsed = (System.nanoTime() - start) / 1000000;
+         if (elapsed >= 10) {
+            System.out.println("TRIDENT-PROFILE2 reg-loader " + this.loaderNames.get(index) + " " + elapsed + " ms");
+         }
+      }
    }
 
    private void freeze() {
