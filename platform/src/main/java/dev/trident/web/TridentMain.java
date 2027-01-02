@@ -15,6 +15,7 @@ import net.minecraft.client.User;
 import net.minecraft.client.gui.screens.TitleScreen;
 import net.minecraft.client.main.GameConfig;
 import net.minecraft.server.Bootstrap;
+import org.lwjgl.sdl.SDLBridge;
 import org.teavm.jso.JSExport;
 import org.teavm.jso.JSObject;
 
@@ -93,6 +94,70 @@ public final class TridentMain {
 
     private static void frame(double timeSeconds) {
         tridentFrame(timeSeconds);
+    }
+
+    // Static @JSExport methods only become flat wasm exports on the entry class, so the
+    // browser input bridge reaches the SDL stand-ins through these forwarders.
+    @JSExport
+    public static void key(final int down, final int scancode, final int keycode, final boolean repeat,
+            final boolean shift, final boolean ctrl, final boolean alt, final boolean meta) {
+        SDLBridge.key(down, scancode, keycode, repeat, shift, ctrl, alt, meta);
+    }
+
+    @JSExport
+    public static void text(final String value) {
+        SDLBridge.text(value);
+    }
+
+    @JSExport
+    public static void mouseMove(final float x, final float y, final float xrel, final float yrel) {
+        SDLBridge.mouseMove(x, y, xrel, yrel);
+    }
+
+    @JSExport
+    public static void mouseButton(final int button, final int down, final boolean shift, final boolean ctrl,
+            final boolean alt, final boolean meta) {
+        SDLBridge.mouseButton(button, down, shift, ctrl, alt, meta);
+    }
+
+    @JSExport
+    public static void mouseWheel(final float wheelX, final float wheelY) {
+        SDLBridge.mouseWheel(wheelX, wheelY);
+    }
+
+    @JSExport
+    public static void resize(final int width, final int height) {
+        SDLBridge.resize(width, height);
+    }
+
+    @JSExport
+    public static void focus(final boolean focused) {
+        SDLBridge.focus(focused);
+    }
+
+    @JSExport
+    public static void cursorEnter(final boolean entered) {
+        SDLBridge.cursorEnter(entered);
+    }
+
+    @JSExport
+    public static void closeRequested() {
+        SDLBridge.closeRequested();
+    }
+
+    @JSExport
+    public static boolean relativeMouse() {
+        return SDLBridge.relativeMouse();
+    }
+
+    @JSExport
+    public static String takeClipboardWrite() {
+        return SDLBridge.takeClipboardWrite();
+    }
+
+    @JSExport
+    public static void setClipboard(final String value) {
+        SDLBridge.setClipboard(value);
     }
 
     @JSExport
