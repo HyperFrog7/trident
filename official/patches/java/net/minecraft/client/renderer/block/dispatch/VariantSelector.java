@@ -1,11 +1,6 @@
 package net.minecraft.client.renderer.block.dispatch;
 
-import com.google.common.base.Splitter;
-import java.util.HashMap;
-import java.util.Iterator;
-import java.util.Map;
 import java.util.Objects;
-import java.util.Map.Entry;
 import java.util.function.Predicate;
 import net.minecraft.world.level.block.state.StateDefinition;
 import net.minecraft.world.level.block.state.StateHolder;
@@ -13,36 +8,57 @@ import net.minecraft.world.level.block.state.properties.Property;
 import org.jspecify.annotations.Nullable;
 
 public class VariantSelector {
-   private static final Splitter COMMA_SPLITTER = Splitter.on(',');
-   private static final Splitter EQUAL_SPLITTER = Splitter.on('=').limit(2);
-
    public static <O, S extends StateHolder<O, S>> Predicate<StateHolder<O, S>> predicate(final StateDefinition<O, S> stateDefinition, final String properties) {
-      Map<Property<?>, Comparable<?>> map = new HashMap<>();
+      Property<?>[] propertyArray = new Property<?>[4];
+      Comparable<?>[] valueArray = new Comparable<?>[4];
+      int count = 0;
+      int length = properties.length();
 
-      for (String keyValue : COMMA_SPLITTER.split(properties)) {
-         Iterator<String> iterator = EQUAL_SPLITTER.split(keyValue).iterator();
-         if (iterator.hasNext()) {
-            String propertyName = iterator.next();
+      for (int start = 0; start <= length; ) {
+         int comma = properties.indexOf(',', start);
+         int end = comma < 0 ? length : comma;
+         int equals = properties.indexOf('=', start);
+         if (equals >= 0 && equals < end) {
+            String propertyName = properties.substring(start, equals);
+            String propertyValue = properties.substring(equals + 1, end);
             Property<?> property = stateDefinition.getProperty(propertyName);
-            if (property != null && iterator.hasNext()) {
-               String propertyValue = iterator.next();
-               Comparable<?> value = getValueHelper(property, propertyValue);
-               if (value == null) {
-                  throw new RuntimeException(
-                     "Unknown value: '" + propertyValue + "' for blockstate property: '" + propertyName + "' " + property.getPossibleValues()
-                  );
-               }
-
-               map.put(property, value);
-            } else if (!propertyName.isEmpty()) {
+            if (property == null) {
+               throw new RuntimeException("Unknown blockstate property: '" + propertyName + "'");
+            }
+            Comparable<?> value = getValueHelper(property, propertyValue);
+            if (value == null) {
+               throw new RuntimeException(
+                  "Unknown value: '" + propertyValue + "' for blockstate property: '" + propertyName + "' " + property.getPossibleValues()
+               );
+            }
+            if (count == propertyArray.length) {
+               propertyArray = java.util.Arrays.copyOf(propertyArray, count * 2);
+               valueArray = java.util.Arrays.copyOf(valueArray, count * 2);
+            }
+            propertyArray[count] = property;
+            valueArray[count] = value;
+            count++;
+         } else {
+            String propertyName = properties.substring(start, end);
+            if (!propertyName.isEmpty()) {
                throw new RuntimeException("Unknown blockstate property: '" + propertyName + "'");
             }
          }
+         if (comma < 0) {
+            break;
+         }
+         start = comma + 1;
       }
 
+      if (count == 0) {
+         return input -> true;
+      }
+      final int propertyCount = count;
+      final Property<?>[] matchedProperties = propertyArray;
+      final Comparable<?>[] matchedValues = valueArray;
       return input -> {
-         for (Entry<Property<?>, Comparable<?>> entry : map.entrySet()) {
-            if (!Objects.equals(input.getValue(entry.getKey()), entry.getValue())) {
+         for (int i = 0; i < propertyCount; i++) {
+            if (!Objects.equals(input.getValue(matchedProperties[i]), matchedValues[i])) {
                return false;
             }
          }
