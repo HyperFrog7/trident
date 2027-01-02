@@ -20,9 +20,11 @@ html, body { margin: 0; width: 100%; height: 100%; overflow: hidden; background:
 const status = { ready: false, error: null, diagnostic: null };
 window.__tridentStatus = status;
 window.getTridentStatus = () => status;
+status.pageStartAt = performance.now();
 (async () => {
   try {
     await window.tridentPackReady;
+    status.packReadyAt = performance.now();
   } catch (error) {
     status.error = String(error);
     console.error(error);
@@ -44,12 +46,18 @@ window.getTridentStatus = () => status;
   }
   });
   window.__tridentTeavm = teavm;
+  status.wasmReadyAt = performance.now();
   teavm.exports.main([]);
+  status.mainReturnedAt = performance.now();
   if (window.tridentInstallInput) {
     window.tridentInstallInput(teavm.exports, () => document.getElementById("trident-canvas"));
   }
   status.ready = true;
+  status.readyAt = performance.now();
   function tick(ms) {
+    if (status.firstFrameAt === undefined) {
+      status.firstFrameAt = performance.now();
+    }
     teavm.exports.tridentFrame(ms / 1000);
     if (teavm.exports.takeClipboardWrite) {
       const pending = teavm.exports.takeClipboardWrite();

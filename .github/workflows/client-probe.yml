@@ -23,6 +23,10 @@ on:
         description: Use TeaVM fast (imprecise) dependency analysis
         required: false
         default: 'true'
+      compact:
+        description: Use compact wasm-gc module generation
+        required: false
+        default: 'true'
 
 permissions:
   contents: read
@@ -72,11 +76,13 @@ jobs:
           HEAP: ${{ inputs.heap }}
           DEBUG: ${{ inputs.debug }}
           FAST: ${{ inputs.fast }}
+          COMPACT: ${{ inputs.compact }}
         run: |
           ./gradlew :web:assembleWeb "-PtridentMain=${MAIN_CLASS}" \
             "-PtridentOptimization=${OPTIMIZATION}" \
             "-PtridentDebug=${DEBUG}" \
             "-Pteavm.fastGlobalAnalysis=${FAST}" \
+            "-PtridentCompact=${COMPACT}" \
             "-Dorg.gradle.jvmargs=-Xmx${HEAP} -Xss32m -XX:MaxMetaspaceSize=1g" \
             --no-daemon --console=plain --stacktrace
       - uses: actions/upload-artifact@v4

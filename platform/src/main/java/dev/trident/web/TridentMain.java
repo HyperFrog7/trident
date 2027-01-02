@@ -55,17 +55,25 @@ public final class TridentMain {
         Js.set(Js.call(Js.global(), "getTridentStatus"), key, value);
     }
 
+    private static void setStatusNumber(final String key, final double value) {
+        Js.setNumber(Js.call(Js.global(), "getTridentStatus"), key, value);
+    }
+
     private static void bootClient() {
         setStatus("diagnostic", "bootstrap");
+        setStatusNumber("bootstrapStartAt", Js.now());
         SharedConstants.tryDetectVersion();
         Js.log("version " + SharedConstants.getCurrentVersion().name());
         Bootstrap.bootStrap();
+        setStatusNumber("bootstrapCoreAt", Js.now());
         ClientBootstrap.bootstrap();
+        setStatusNumber("bootstrapClientAt", Js.now());
         Js.log("client bootstrap complete");
         setStatus("diagnostic", "starting-client-thread");
         Thread clientThread = new Thread(() -> {
             try {
                 RenderSystem.initRenderThread();
+                setStatusNumber("renderThreadAt", Js.now());
                 setStatus("diagnostic", "constructing-client");
                 User user = new User("Player", UUID.randomUUID(), "0", Optional.empty(), Optional.empty());
                 GameConfig config = new GameConfig(
@@ -75,6 +83,7 @@ public final class TridentMain {
                     new GameConfig.GameData(false, "26.4.1", "release", true, true, false, false, null, true),
                     new GameConfig.QuickPlayData(null, GameConfig.QuickPlayVariant.DISABLED));
                 minecraft = new Minecraft(config);
+                setStatusNumber("clientConstructedAt", Js.now());
                 // The browser has no persisted options file, so skip the first-run
                 // accessibility setup and land on the title screen.
                 minecraft.options.onboardAccessibility = false;
@@ -199,6 +208,10 @@ public final class TridentMain {
             Js.set(status, "titleReady", "true");
             Js.setNumber(status, "titleReadyAt", Js.now());
             Js.log("title screen ready");
+        }
+        if (minecraft.level != null && !"true".equals(Js.getString(status, "levelReady"))) {
+            Js.set(status, "levelReady", "true");
+            setStatusNumber("levelAt", Js.now());
         }
         if (minecraft.level != null && minecraft.gui.screen() == null && !"true".equals(Js.getString(status, "worldReady"))) {
             Js.set(status, "worldReady", "true");

@@ -39,15 +39,26 @@
       throw new Error("resource pack fetch failed: HTTP " + response.status);
     }
     const compressed = new Uint8Array(await response.arrayBuffer());
+    const packStats = { compressedBytes: compressed.length, calls: 0, bytes: 0, base64Chars: 0, jsMillis: 0 };
+    window.__tridentPackStats = () => packStats;
     const stream = new Blob([compressed]).stream().pipeThrough(new DecompressionStream("gzip"));
     const raw = new Uint8Array(await new Response(stream).arrayBuffer());
     const archive = parseArchive(raw);
+    packStats.rawBytes = raw.length;
+    packStats.entries = archive.index.size;
+    packStats.decodedAt = performance.now();
     window.__tridentPackGet = function (path) {
       const entry = archive.index.get(path);
       if (!entry) {
         return null;
       }
-      return toBase64(archive.bytes, archive.base + entry[0], entry[1]);
+      const started = performance.now();
+      const encoded = toBase64(archive.bytes, archive.base + entry[0], entry[1]);
+      packStats.calls++;
+      packStats.bytes += entry[1];
+      packStats.base64Chars += encoded.length;
+      packStats.jsMillis += performance.now() - started;
+      return encoded;
     };
     window.__tridentPackHas = function (path) {
       return archive.index.has(path);
